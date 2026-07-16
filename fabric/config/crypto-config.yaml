@@ -1,0 +1,42 @@
+# fabric/config/crypto-config.yaml
+#
+# FSV Lab Hyperledger Fabric Network — Organization definitions.
+#
+# Three organizations:
+#   FSVLabMSP     — the platform operator (runs orderer + admin peer)
+#   BorrowerOrgMSP — represents borrowing members (banks, NBFCs)
+#   LenderOrgMSP   — represents lending members (mutual funds, insurance)
+#
+# In production each organization would run their own infrastructure.
+# For local dev, all peers run on the same machine in Docker.
+
+OrdererOrgs:
+  - Name: Orderer
+    Domain: fsvlab.local
+    Specs:
+      - Hostname: orderer
+
+PeerOrgs:
+  - Name: FSVLab
+    Domain: fsvlab.fsvlab.local
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+    Users:
+      Count: 1
+
+  - Name: BorrowerOrg
+    Domain: borrower.fsvlab.local
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+    Users:
+      Count: 1
+
+  - Name: LenderOrg
+    Domain: lender.fsvlab.local
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+    Users:
+      Count: 1

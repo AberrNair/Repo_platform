@@ -1,0 +1,266 @@
+# fabric/docker-compose-fabric.yaml
+#
+# FSV Lab Hyperledger Fabric Network
+# Run AFTER running bootstrap.sh to generate crypto material and genesis block.
+#
+# Starts:
+#   - 1 Raft orderer
+#   - 3 peers (one per org)
+#   - 3 Fabric CAs (one per org)
+#   - CouchDB for each peer (world-state database)
+
+version: "3.8"
+
+volumes:
+  orderer.fsvlab.local:
+  peer0.fsvlab.fsvlab.local:
+  peer0.borrower.fsvlab.local:
+  peer0.lender.fsvlab.local:
+
+networks:
+  fsvnet:
+    name: fsvlab_fabric_network
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # Certificate Authorities
+  # ---------------------------------------------------------------------------
+
+  ca.fsvlab.fsvlab.local:
+    image: hyperledger/fabric-ca:1.5.7
+    environment:
+      - FABRIC_CA_HOME=/etc/hyperledger/fabric-ca-server
+      - FABRIC_CA_SERVER_CA_NAME=ca.fsvlab.fsvlab.local
+      - FABRIC_CA_SERVER_TLS_ENABLED=true
+      - FABRIC_CA_SERVER_PORT=7054
+    ports:
+      - "7054:7054"
+    command: sh -c 'fabric-ca-server start -b admin:adminpw -d'
+    volumes:
+      - ./crypto-material/peerOrganizations/fsvlab.fsvlab.local/ca:/etc/hyperledger/fabric-ca-server
+    networks:
+      - fsvnet
+
+  ca.borrower.fsvlab.local:
+    image: hyperledger/fabric-ca:1.5.7
+    environment:
+      - FABRIC_CA_HOME=/etc/hyperledger/fabric-ca-server
+      - FABRIC_CA_SERVER_CA_NAME=ca.borrower.fsvlab.local
+      - FABRIC_CA_SERVER_TLS_ENABLED=true
+      - FABRIC_CA_SERVER_PORT=8054
+    ports:
+      - "8054:8054"
+    command: sh -c 'fabric-ca-server start -b admin:adminpw -d'
+    volumes:
+      - ./crypto-material/peerOrganizations/borrower.fsvlab.local/ca:/etc/hyperledger/fabric-ca-server
+    networks:
+      - fsvnet
+
+  ca.lender.fsvlab.local:
+    image: hyperledger/fabric-ca:1.5.7
+    environment:
+      - FABRIC_CA_HOME=/etc/hyperledger/fabric-ca-server
+      - FABRIC_CA_SERVER_CA_NAME=ca.lender.fsvlab.local
+      - FABRIC_CA_SERVER_TLS_ENABLED=true
+      - FABRIC_CA_SERVER_PORT=9054
+    ports:
+      - "9054:9054"
+    command: sh -c 'fabric-ca-server start -b admin:adminpw -d'
+    volumes:
+      - ./crypto-material/peerOrganizations/lender.fsvlab.local/ca:/etc/hyperledger/fabric-ca-server
+    networks:
+      - fsvnet
+
+  # ---------------------------------------------------------------------------
+  # Orderer
+  # ---------------------------------------------------------------------------
+
+  orderer.fsvlab.local:
+    image: hyperledger/fabric-orderer:2.5.4
+    environment:
+      - FABRIC_LOGGING_SPEC=INFO
+      - ORDERER_GENERAL_LISTENADDRESS=0.0.0.0
+      - ORDERER_GENERAL_LISTENPORT=7050
+      - ORDERER_GENERAL_LOCALMSPID=OrdererMSP
+      - ORDERER_GENERAL_LOCALMSPDIR=/var/hyperledger/orderer/msp
+      - ORDERER_GENERAL_TLS_ENABLED=true
+      - ORDERER_GENERAL_TLS_PRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_GENERAL_TLS_CERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_GENERAL_TLS_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_GENERAL_BOOTSTRAPMETHOD=none
+      - ORDERER_CHANNELPARTICIPATION_ENABLED=true
+      - ORDERER_ADMIN_TLS_ENABLED=true
+      - ORDERER_ADMIN_TLS_CERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_ADMIN_TLS_PRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_ADMIN_TLS_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_ADMIN_TLS_CLIENTROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_ADMIN_LISTENADDRESS=0.0.0.0:7053
+      - ORDERER_OPERATIONS_LISTENADDRESS=0.0.0.0:17050
+    ports:
+      - "7050:7050"
+      - "7053:7053"
+      - "17050:17050"
+    volumes:
+      - ./crypto-material/ordererOrganizations/fsvlab.local/orderers/orderer.fsvlab.local/msp:/var/hyperledger/orderer/msp
+      - ./crypto-material/ordererOrganizations/fsvlab.local/orderers/orderer.fsvlab.local/tls:/var/hyperledger/orderer/tls
+      - orderer.fsvlab.local:/var/hyperledger/production/orderer
+    networks:
+      - fsvnet
+
+  # ---------------------------------------------------------------------------
+  # FSVLab Peer + CouchDB
+  # ---------------------------------------------------------------------------
+
+  couchdb0:
+    image: couchdb:3.3.2
+    environment:
+      - COUCHDB_USER=admin
+      - COUCHDB_PASSWORD=adminpw
+    ports:
+      - "5984:5984"
+    networks:
+      - fsvnet
+
+  peer0.fsvlab.fsvlab.local:
+    image: hyperledger/fabric-peer:2.5.4
+    environment:
+      - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=fsvlab_fabric_network
+      - FABRIC_LOGGING_SPEC=INFO
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_PROFILE_ENABLED=false
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_ID=peer0.fsvlab.fsvlab.local
+      - CORE_PEER_ADDRESS=peer0.fsvlab.fsvlab.local:7051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:7051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.fsvlab.fsvlab.local:7052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:7052
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.fsvlab.fsvlab.local:7051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.fsvlab.fsvlab.local:7051
+      - CORE_PEER_LOCALMSPID=FSVLabMSP
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+      - CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:17051
+      - CORE_LEDGER_STATE_STATEDATABASE=CouchDB
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS=couchdb0:5984
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME=admin
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD=adminpw
+    ports:
+      - "7051:7051"
+      - "17051:17051"
+    volumes:
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - ./crypto-material/peerOrganizations/fsvlab.fsvlab.local/peers/peer0.fsvlab.fsvlab.local/msp:/etc/hyperledger/fabric/msp
+      - ./crypto-material/peerOrganizations/fsvlab.fsvlab.local/peers/peer0.fsvlab.fsvlab.local/tls:/etc/hyperledger/fabric/tls
+      - peer0.fsvlab.fsvlab.local:/var/hyperledger/production
+    depends_on:
+      - orderer.fsvlab.local
+      - couchdb0
+    networks:
+      - fsvnet
+
+  # ---------------------------------------------------------------------------
+  # BorrowerOrg Peer + CouchDB
+  # ---------------------------------------------------------------------------
+
+  couchdb1:
+    image: couchdb:3.3.2
+    environment:
+      - COUCHDB_USER=admin
+      - COUCHDB_PASSWORD=adminpw
+    ports:
+      - "7984:5984"
+    networks:
+      - fsvnet
+
+  peer0.borrower.fsvlab.local:
+    image: hyperledger/fabric-peer:2.5.4
+    environment:
+      - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=fsvlab_fabric_network
+      - FABRIC_LOGGING_SPEC=INFO
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_ID=peer0.borrower.fsvlab.local
+      - CORE_PEER_ADDRESS=peer0.borrower.fsvlab.local:9051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:9051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.borrower.fsvlab.local:9052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:9052
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.borrower.fsvlab.local:9051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.borrower.fsvlab.local:9051
+      - CORE_PEER_LOCALMSPID=BorrowerOrgMSP
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+      - CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:19051
+      - CORE_LEDGER_STATE_STATEDATABASE=CouchDB
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS=couchdb1:5984
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME=admin
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD=adminpw
+    ports:
+      - "9051:9051"
+      - "19051:19051"
+    volumes:
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - ./crypto-material/peerOrganizations/borrower.fsvlab.local/peers/peer0.borrower.fsvlab.local/msp:/etc/hyperledger/fabric/msp
+      - ./crypto-material/peerOrganizations/borrower.fsvlab.local/peers/peer0.borrower.fsvlab.local/tls:/etc/hyperledger/fabric/tls
+      - peer0.borrower.fsvlab.local:/var/hyperledger/production
+    depends_on:
+      - orderer.fsvlab.local
+      - couchdb1
+    networks:
+      - fsvnet
+
+  # ---------------------------------------------------------------------------
+  # LenderOrg Peer + CouchDB
+  # ---------------------------------------------------------------------------
+
+  couchdb2:
+    image: couchdb:3.3.2
+    environment:
+      - COUCHDB_USER=admin
+      - COUCHDB_PASSWORD=adminpw
+    ports:
+      - "9984:5984"
+    networks:
+      - fsvnet
+
+  peer0.lender.fsvlab.local:
+    image: hyperledger/fabric-peer:2.5.4
+    environment:
+      - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=fsvlab_fabric_network
+      - FABRIC_LOGGING_SPEC=INFO
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_ID=peer0.lender.fsvlab.local
+      - CORE_PEER_ADDRESS=peer0.lender.fsvlab.local:11051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:11051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.lender.fsvlab.local:11052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:11052
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.lender.fsvlab.local:11051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.lender.fsvlab.local:11051
+      - CORE_PEER_LOCALMSPID=LenderOrgMSP
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+      - CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:21051
+      - CORE_LEDGER_STATE_STATEDATABASE=CouchDB
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS=couchdb2:5984
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME=admin
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD=adminpw
+    ports:
+      - "11051:11051"
+      - "21051:21051"
+    volumes:
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - ./crypto-material/peerOrganizations/lender.fsvlab.local/peers/peer0.lender.fsvlab.local/msp:/etc/hyperledger/fabric/msp
+      - ./crypto-material/peerOrganizations/lender.fsvlab.local/peers/peer0.lender.fsvlab.local/tls:/etc/hyperledger/fabric/tls
+      - peer0.lender.fsvlab.local:/var/hyperledger/production
+    depends_on:
+      - orderer.fsvlab.local
+      - couchdb2
+    networks:
+      - fsvnet

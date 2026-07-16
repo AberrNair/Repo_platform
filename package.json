@@ -1,0 +1,16 @@
+{
+  "name": "fsv-lab-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FSV Lab corporate bond tri-party repo platform — full stack",
+  "scripts": {
+    "install:all": "cd backend && npm install && cd ../frontend && npm install",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev": "concurrently -n backend,frontend -c blue,green \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "test": "cd backend && npm test"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

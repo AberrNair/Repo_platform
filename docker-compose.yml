@@ -1,0 +1,33 @@
+# docker-compose.yml — bring up the full FSV Lab stack with one command.
+#
+#   docker compose up --build
+#
+# This runs the backend (with SQLite, no external DB needed) and the frontend.
+# To add the Hyperledger Fabric network, run the Fabric test-network separately
+# (see docs/DEPLOYMENT.md) and set LEDGER=fabric in the backend environment.
+
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      - PORT=4000
+      - JWT_SECRET=change-me-in-production
+      - LEDGER=mock
+    ports:
+      - "4000:4000"
+    volumes:
+      - backend-data:/app/data
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        - VITE_API_URL=http://localhost:4000
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  backend-data:

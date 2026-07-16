@@ -1,0 +1,182 @@
+# fabric/config/configtx.yaml
+#
+# Channel and genesis block configuration for the FSV Lab repo network.
+# Channel name: repochannel
+# Consensus: Raft (single orderer for dev; add more orderers for production HA)
+
+Organizations:
+  - &OrdererOrg
+    Name: OrdererMSP
+    ID: OrdererMSP
+    MSPDir: ../crypto-material/ordererOrganizations/fsvlab.local/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrdererMSP.admin')"
+
+  - &FSVLab
+    Name: FSVLabMSP
+    ID: FSVLabMSP
+    MSPDir: ../crypto-material/peerOrganizations/fsvlab.fsvlab.local/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('FSVLabMSP.admin', 'FSVLabMSP.peer', 'FSVLabMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('FSVLabMSP.admin', 'FSVLabMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('FSVLabMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('FSVLabMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.fsvlab.fsvlab.local
+        Port: 7051
+
+  - &BorrowerOrg
+    Name: BorrowerOrgMSP
+    ID: BorrowerOrgMSP
+    MSPDir: ../crypto-material/peerOrganizations/borrower.fsvlab.local/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('BorrowerOrgMSP.admin', 'BorrowerOrgMSP.peer', 'BorrowerOrgMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('BorrowerOrgMSP.admin', 'BorrowerOrgMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('BorrowerOrgMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('BorrowerOrgMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.borrower.fsvlab.local
+        Port: 9051
+
+  - &LenderOrg
+    Name: LenderOrgMSP
+    ID: LenderOrgMSP
+    MSPDir: ../crypto-material/peerOrganizations/lender.fsvlab.local/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('LenderOrgMSP.admin', 'LenderOrgMSP.peer', 'LenderOrgMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('LenderOrgMSP.admin', 'LenderOrgMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('LenderOrgMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('LenderOrgMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.lender.fsvlab.local
+        Port: 11051
+
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_5: true
+
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+Orderer: &OrdererDefaults
+  OrdererType: etcdraft
+  Addresses:
+    - orderer.fsvlab.local:7050
+  EtcdRaft:
+    Consenters:
+      - Host: orderer.fsvlab.local
+        Port: 7050
+        ClientTLSCert: ../crypto-material/ordererOrganizations/fsvlab.local/orderers/orderer.fsvlab.local/tls/server.crt
+        ServerTLSCert: ../crypto-material/ordererOrganizations/fsvlab.local/orderers/orderer.fsvlab.local/tls/server.crt
+  BatchTimeout: 2s
+  BatchSize:
+    MaxMessageCount: 10
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 512 KB
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+  Capabilities:
+    <<: *OrdererCapabilities
+
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+Profiles:
+  RepoNetworkGenesis:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortiums:
+      RepoConsortium:
+        Organizations:
+          - *FSVLab
+          - *BorrowerOrg
+          - *LenderOrg
+
+  RepoChannel:
+    Consortium: RepoConsortium
+    <<: *ChannelDefaults
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *FSVLab
+        - *BorrowerOrg
+        - *LenderOrg
