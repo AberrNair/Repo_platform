@@ -150,10 +150,7 @@ export default function TradeDesk({ onSubmitOrder }: TradeDeskProps) {
                 : "Place a tri-party repo order. Ready-leg consideration previewed live using the ARCL day-count formula."}
             </p>
           </div>
-          <div style={{ display: "flex", gap: "8px", flexShrink: 0 }}>
-            <div style={{ padding: "6px 14px", borderRadius: "20px", background: "rgba(0,212,170,0.15)", border: "1px solid rgba(0,212,170,0.3)", fontSize: "11px", fontWeight: 600, color: "#00D4AA" }}>MIBOR {MIBOR_REFERENCE}% ref</div>
-            <div style={{ padding: "6px 14px", borderRadius: "20px", background: "rgba(245,158,11,0.15)", border: "1px solid rgba(245,158,11,0.3)", fontSize: "11px", fontWeight: 600, color: "#F59E0B" }}>Max Rs.{MAX_QTY_CR} Cr / order</div>
-          </div>
+          <div />
         </div>
       </div>
 
@@ -210,22 +207,8 @@ export default function TradeDesk({ onSubmitOrder }: TradeDeskProps) {
           {/* Order ticket */}
           <div style={{ background: "#FFFFFF", borderRadius: "14px", border: "1px solid #E2E8F0", padding: "24px", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
 
-            {/* Side control — RBAC-gated */}
-            {isAdmin ? (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px", background: "#F1F5F9", borderRadius: "12px", padding: "4px", marginBottom: "24px" }}>
-                {(["BORROW","LEND"] as Side[]).map(s => {
-                  const active = side === s;
-                  return (
-                    <button key={s} type="button" onClick={() => setSide(s)}
-                      style={{ padding: "11px", borderRadius: "10px", fontSize: "14px", fontWeight: 700, border: "none", cursor: "pointer", transition: "all 0.15s ease",
-                        background: active ? (s === "BORROW" ? "linear-gradient(135deg,#F59E0B,#D97706)" : "linear-gradient(135deg,#00D4AA,#0099CC)") : "transparent",
-                        color: active ? "#FFFFFF" : "#64748B", boxShadow: active ? "0 2px 8px rgba(0,0,0,0.15)" : "none" }}>
-                      {s === "BORROW" ? "Borrow cash" : "Lend cash"}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
+            {/* Side banner — role-locked for borrower/lender; admin sees nothing extra */}
+            {isAdmin ? null : (
               <div style={{ marginBottom: "24px", padding: "12px 18px", borderRadius: "12px", background: isLender ? "#EFF6FF" : "#FFFBEB", border: `1px solid ${isLender ? "#BFDBFE" : "#FDE68A"}`, display: "flex", alignItems: "center", gap: "10px" }}>
                 <span style={{ fontSize: "16px" }}>{isLender ? "💰" : "🏦"}</span>
                 <div>
@@ -301,10 +284,10 @@ export default function TradeDesk({ onSubmitOrder }: TradeDeskProps) {
 
             <button type="button" onClick={handleSubmit} disabled={!!validationError || !preview || submitting}
               style={{ width: "100%", padding: "14px", borderRadius: "12px", fontSize: "14px", fontWeight: 700, color: "#FFFFFF", border: "none", cursor: "pointer", letterSpacing: "0.02em",
-                background: submitting ? "#94A3B8" : sideIsBorrow ? "linear-gradient(135deg,#F59E0B,#D97706)" : "linear-gradient(135deg,#00D4AA,#0099CC)",
+                background: submitting ? "#94A3B8" : isAdmin ? "linear-gradient(135deg,#475569,#334155)" : sideIsBorrow ? "linear-gradient(135deg,#F59E0B,#D97706)" : "linear-gradient(135deg,#00D4AA,#0099CC)",
                 opacity: (!!validationError || !preview || submitting) ? 0.5 : 1,
-                boxShadow: (!!validationError || !preview || submitting) ? "none" : sideIsBorrow ? "0 4px 16px rgba(245,158,11,0.4)" : "0 4px 16px rgba(0,212,170,0.4)" }}>
-              {submitting ? "Placing order..." : sideIsBorrow ? "Place borrow order" : "Place lend order"}
+                boxShadow: (!!validationError || !preview || submitting) ? "none" : isAdmin ? "0 4px 16px rgba(51,65,85,0.35)" : sideIsBorrow ? "0 4px 16px rgba(245,158,11,0.4)" : "0 4px 16px rgba(0,212,170,0.4)" }}>
+              {submitting ? "Placing order..." : isAdmin ? "Place manual test order" : sideIsBorrow ? "Place borrow order" : "Place lend order"}
             </button>
 
             {result && (
@@ -318,3 +301,7 @@ export default function TradeDesk({ onSubmitOrder }: TradeDeskProps) {
     </div>
   );
 }
+
+
+
+

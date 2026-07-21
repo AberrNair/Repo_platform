@@ -1,8 +1,9 @@
-﻿import { useState, type ReactNode } from "react";
+﻿import { useState, useEffect, useCallback } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { api } from "./lib/api";
 import Login from "./pages/Login";
 import Apply from "./pages/Apply";
+import Landing from "./pages/Landing";
 import Portfolio from "./pages/Portfolio";
 import KycReview from "./pages/KycReview";
 import Risk from "./pages/Risk";
@@ -19,6 +20,7 @@ import RegulatoryReport from "./pages/RegulatoryReport";
 import FTracReport from "./pages/FTracReport";
 import SystemConfig from "./pages/SystemConfig";
 import TradeDesk, { type RepoOrderPayload, type OrderResult } from "./components/TradeDesk";
+import LiveTicker from "./components/LiveTicker";
 
 type Tab =
   | "trade" | "settlement" | "collateral" | "rollover" | "lenderfunds"
@@ -26,7 +28,50 @@ type Tab =
   | "exposurelimits" | "tradereport" | "obligationreport" | "regulatoryreport"
   | "ftrac" | "systemconfig" | "kyc" | "audit";
 
+const ALL_TABS: Tab[] = [
+  "trade","settlement","collateral","rollover","lenderfunds","portfolio","risk",
+  "notifications","exposurelimits","tradereport","obligationreport","regulatoryreport",
+  "ftrac","systemconfig","kyc","audit",
+];
+
 type Role = "ADMIN" | "CLEARING_MEMBER" | "BORROWER" | "LENDER";
+
+// ── Minimal hand-rolled hash router ────────────────────────────────────────
+// Every navigation (tab switch, landing → login, login → apply) pushes a real
+// history entry via navigate(). Automatic corrections (auth redirects, invalid
+// hash fallback) use {replace:true} so they never become extra "back" stops —
+// only genuine user actions do.
+type Route =
+  | { kind: "landing" }
+  | { kind: "login" }
+  | { kind: "apply" }
+  | { kind: "app"; tab: Tab };
+
+function routeToHash(r: Route): string {
+  switch (r.kind) {
+    case "landing": return "#/welcome";
+    case "login": return "#/login";
+    case "apply": return "#/apply";
+    case "app": return `#/${r.tab}`;
+  }
+}
+
+function parseHash(): Route | null {
+  const h = window.location.hash.replace(/^#\/?/, "");
+  if (h === "welcome") return { kind: "landing" };
+  if (h === "login") return { kind: "login" };
+  if (h === "apply") return { kind: "apply" };
+  if ((ALL_TABS as string[]).includes(h)) return { kind: "app", tab: h as Tab };
+  return null;
+}
+
+function defaultPreAuthRoute(): Route {
+  try {
+    return sessionStorage.getItem("fsv_entered_app") === "1" ? { kind: "login" } : { kind: "landing" };
+  } catch {
+    return { kind: "landing" };
+  }
+}
 
 const ROLE_STYLES: Record<string, { bg: string; color: string }> = {
   ADMIN:           { bg: "#F59E0B22", color: "#F59E0B" },
@@ -96,10 +141,62 @@ const PAGE_TITLES: Record<Tab, string> = {
 
 function Shell() {
   const { user, loading, logout } = useAuth();
-  const [tab, setTab] = useState<Tab>("trade");
-  const [publicView, setPublicView] = useState<"login" | "apply">("login");
+
+  // ── All hooks live here, unconditionally, before any early return ──────
+  const [route, setRoute] = useState<Route>(() => parseHash() ?? defaultPreAuthRoute());
   const [collapsed, setCollapsed] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ trading: true, positions: true, risk: true });
+
+  const navigate = useCallback((next: Route, opts?: { replace?: boolean }) => {
+    const hash = routeToHash(next);
+    if (opts?.replace) window.history.replaceState(next, "", hash);
+    else window.history.pushState(next, "", hash);
+    setRoute(next);
+  }, []);
+
+  // Seed a valid hash on first load if none is present.
+  useEffect(() => {
+    if (!parseHash()) navigate(route, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Browser Back / Forward — this is what makes every prior screen reachable.
+  useEffect(() => {
+    const onPop = () => {
+      const r = parseHash();
+      if (r) setRoute(r);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  // Keep the route consistent with auth state. Logged-out users can't sit on
+  // an "app" route (e.g. after logout); logged-in users land on Trade Desk
+  // instead of a stale pre-auth route. Both use replace — corrections aren't
+  // user actions, so they shouldn't consume a "back" step.
+  useEffect(() => {
+    if (loading) return;
+    if (!user && route.kind === "app") {
+      navigate({ kind: "login" }, { replace: true });
+    }
+    if (user && route.kind !== "app") {
+      navigate({ kind: "app", tab: "trade" }, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, loading]);
+
+  // If a hand-typed or stale hash points at a tab this role can't see,
+  // fall back to Trade Desk rather than rendering a blank panel.
+  useEffect(() => {
+    if (!user || route.kind !== "app") return;
+    const role = user.role as Role;
+    const permitted = NAV_GROUPS
+      .filter(g => g.roles.includes(role))
+      .flatMap(g => g.items.filter(i => i.roles.includes(role)))
+      .some(i => i.tab === route.tab);
+    if (!permitted) navigate({ kind: "app", tab: "trade" }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, route]);
 
   if (loading) return (
     <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#0A0F1E" }}>
@@ -111,10 +208,36 @@ function Shell() {
     </div>
   );
 
-  if (!user) return publicView === "apply"
-    ? <Apply onBack={() => setPublicView("login")} />
-    : <Login onApplyClick={() => setPublicView("apply")} />;
+  if (!user) {
+    if (route.kind === "landing") {
+      return (
+        <Landing
+          onEnter={() => {
+            try { sessionStorage.setItem("fsv_entered_app", "1"); } catch { /* ignore */ }
+            navigate({ kind: "login" });
+          }}
+        />
+      );
+    }
+    if (route.kind === "apply") {
+      return <Apply onBack={() => navigate({ kind: "login" })} />;
+    }
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => navigate({ kind: "landing" })}
+          style={{ position: "fixed", top: "16px", left: "16px", zIndex: 50, display: "flex", alignItems: "center", gap: "6px", padding: "8px 14px", borderRadius: "8px", background: "rgba(10,15,30,0.85)", border: "1px solid rgba(255,255,255,0.1)", color: "#94A3B8", fontSize: "12px", fontWeight: 600, cursor: "pointer", backdropFilter: "blur(6px)" }}
+        >
+          ← Back to overview
+        </button>
+        <Login onApplyClick={() => navigate({ kind: "apply" })} />
+      </>
+    );
+  }
 
+  // route.kind is guaranteed "app" past this point (enforced above).
+  const activeTab: Tab = route.kind === "app" ? route.tab : "trade";
   const role = user.role as Role;
   const isAdmin = role === "ADMIN" || role === "CLEARING_MEMBER";
   const roleStyle = ROLE_STYLES[user.role] ?? { bg: "#33415533", color: "#94A3B8" };
@@ -125,6 +248,7 @@ function Shell() {
     .filter(g => g.items.length > 0);
 
   const toggleGroup = (id: string) => setOpenGroups(o => ({ ...o, [id]: !o[id] }));
+  const goTab = (t: Tab) => navigate({ kind: "app", tab: t });
 
   const handleOrder = async (payload: RepoOrderPayload): Promise<OrderResult> => {
     try {
@@ -152,7 +276,7 @@ function Shell() {
         <nav style={{ flex: 1, overflowY: "auto", padding: "10px 0" }}>
           {visibleGroups.map(group => {
             const isOpen = collapsed ? true : (openGroups[group.id] ?? false);
-            const hasActiveTab = group.items.some(i => i.tab === tab);
+            const hasActiveTab = group.items.some(i => i.tab === activeTab);
             return (
               <div key={group.id} style={{ marginBottom: "2px" }}>
                 {!collapsed && (
@@ -163,9 +287,9 @@ function Shell() {
                   </button>
                 )}
                 {isOpen && group.items.map(item => {
-                  const active = tab === item.tab;
+                  const active = activeTab === item.tab;
                   return (
-                    <button key={item.tab} type="button" onClick={() => setTab(item.tab)}
+                    <button key={item.tab} type="button" onClick={() => goTab(item.tab)}
                       title={collapsed ? item.label : undefined}
                       style={{ width: "100%", display: "flex", alignItems: "center", gap: "10px", padding: collapsed ? "10px 0" : "7px 16px 7px 22px", justifyContent: collapsed ? "center" : "flex-start", background: active ? "rgba(0,212,170,0.12)" : "transparent", borderLeft: active ? `3px solid ${group.color}` : "3px solid transparent", border: "none", cursor: "pointer", transition: "all 0.12s ease" }}
                       onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.04)"; }}
@@ -207,7 +331,7 @@ function Shell() {
               onMouseEnter={e => (e.currentTarget as HTMLElement).style.color = "#0A0F1E"}
               onMouseLeave={e => (e.currentTarget as HTMLElement).style.color = "#94A3B8"}>☰</button>
             <div>
-              <div style={{ fontSize: "14px", fontWeight: 700, color: "#0F172A" }}>{PAGE_TITLES[tab]}</div>
+              <div style={{ fontSize: "14px", fontWeight: 700, color: "#0F172A" }}>{PAGE_TITLES[activeTab]}</div>
               <div style={{ fontSize: "10px", color: "#94A3B8", marginTop: "1px" }}>FSV Lab · AMC Repo Clearing · Hyperledger Fabric</div>
             </div>
           </div>
@@ -220,23 +344,25 @@ function Shell() {
           </div>
         </header>
 
+        <LiveTicker />
+
         <main style={{ flex: 1, overflow: "auto", background: "#F0F4FF" }}>
-          {tab === "trade"            && <TradeDesk onSubmitOrder={handleOrder} />}
-          {tab === "settlement"       && isAdmin && <Settlement />}
-          {tab === "collateral"       && <Collateral />}
-          {tab === "rollover"         && <Rollover />}
-          {tab === "lenderfunds"      && <LenderFunds />}
-          {tab === "portfolio"        && <Portfolio />}
-          {tab === "risk"             && <Risk />}
-          {tab === "notifications"    && <Notifications />}
-          {tab === "exposurelimits"   && isAdmin && <ExposureLimits />}
-          {tab === "tradereport"      && isAdmin && <TradeReport />}
-          {tab === "obligationreport" && isAdmin && <ObligationReport />}
-          {tab === "regulatoryreport" && isAdmin && <RegulatoryReport />}
-          {tab === "ftrac"            && isAdmin && <FTracReport />}
-          {tab === "systemconfig"     && isAdmin && <SystemConfig />}
-          {tab === "kyc"              && isAdmin && <KycReview />}
-          {tab === "audit"            && isAdmin && <AuditLog />}
+          {activeTab === "trade"            && <TradeDesk onSubmitOrder={handleOrder} />}
+          {activeTab === "settlement"       && isAdmin && <Settlement />}
+          {activeTab === "collateral"       && <Collateral />}
+          {activeTab === "rollover"         && <Rollover />}
+          {activeTab === "lenderfunds"      && <LenderFunds />}
+          {activeTab === "portfolio"        && <Portfolio />}
+          {activeTab === "risk"             && <Risk />}
+          {activeTab === "notifications"    && <Notifications />}
+          {activeTab === "exposurelimits"   && isAdmin && <ExposureLimits />}
+          {activeTab === "tradereport"      && isAdmin && <TradeReport />}
+          {activeTab === "obligationreport" && isAdmin && <ObligationReport />}
+          {activeTab === "regulatoryreport" && isAdmin && <RegulatoryReport />}
+          {activeTab === "ftrac"            && isAdmin && <FTracReport />}
+          {activeTab === "systemconfig"     && isAdmin && <SystemConfig />}
+          {activeTab === "kyc"              && isAdmin && <KycReview />}
+          {activeTab === "audit"            && isAdmin && <AuditLog />}
         </main>
 
         <footer style={{ background: "#FFFFFF", borderTop: "1px solid #F1F5F9", padding: "8px 24px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
