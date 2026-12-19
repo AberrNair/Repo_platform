@@ -68,8 +68,8 @@ export default function Portfolio() {
         {/* Limit cards */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "24px" }}>
           {[
-            { label: "Borrowing Limit", value: `Rs. ${inr(data.member?.borrowingLimit ?? 0)}`, accent: "#00D4AA", icon: "↓" },
-            { label: "Lending Capacity", value: `Rs. ${inr(data.member?.lendingCapacity ?? 0)}`, accent: "#3B82F6", icon: "↑" },
+            { label: "Borrowing Limit", value: `e₹${inr(data.member?.borrowingLimit ?? 0)}`, accent: "#00D4AA", icon: "↓" },
+            { label: "Lending Capacity", value: `e₹${inr(data.member?.lendingCapacity ?? 0)}`, accent: "#3B82F6", icon: "↑" },
           ].map(s => (
             <div key={s.label} style={{ background: "#FFFFFF", borderRadius: "14px", padding: "20px", border: "1px solid #E2E8F0", borderTop: `3px solid ${s.accent}`, boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px" }}>
@@ -102,8 +102,8 @@ export default function Portfolio() {
                       <td style={{ ...td0, fontFamily: "monospace", fontSize: "11px", color: "#64748B" }}>{t.trade_id.slice(0,20)}...</td>
                       <td style={td0}><span style={{ padding: "3px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: t.side==="BORROW"?"#FEF3C7":"#ECFDF5", color: t.side==="BORROW"?"#92400E":"#065F46" }}>{t.side}</span></td>
                       <td style={td0}><span style={{ padding: "3px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: "#00D4AA18", color: "#00D4AA", border: "1px solid #00D4AA40" }}>{t.basket_code}</span></td>
-                      <td style={{ ...td0, fontWeight: 600, color: "#0F172A" }}>₹{cr(t.face_value)}</td>
-                      <td style={{ ...td0, color: "#64748B" }}>₹{cr(t.ready_leg_value)}</td>
+                      <td style={{ ...td0, fontWeight: 600, color: "#0F172A" }}>e₹{cr(t.face_value)}</td>
+                      <td style={{ ...td0, color: "#64748B" }}>e₹{cr(t.ready_leg_value)}</td>
                       <td style={{ ...td0, color: "#64748B" }}>{(t.repo_rate*100).toFixed(2)}%</td>
                       <td style={td0}><span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 10px", borderRadius: "20px", fontSize: "11px", fontWeight: 600, background: sc.bg, color: sc.color }}><span style={{ width: 5, height: 5, borderRadius: "50%", background: sc.dot }} />{t.status}</span></td>
                       {isAdmin && <td style={td0}>{(t.status==="PENDING"||t.status==="ACTIVE") && (
@@ -135,7 +135,7 @@ export default function Portfolio() {
                   <td style={{ ...td0, fontFamily: "monospace", fontSize: "12px", color: "#0F172A", fontWeight: 500 }}>{c.isin}</td>
                   <td style={td0}><span style={{ padding: "3px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: "#00D4AA18", color: "#00D4AA", border: "1px solid #00D4AA40" }}>{c.basket_code}</span></td>
                   <td style={td0}><span style={{ padding: "3px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: "#EFF6FF", color: "#1E40AF", border: "1px solid #BFDBFE" }}>{c.rating}</span></td>
-                  <td style={{ ...td0, fontWeight: 700, color: "#00D4AA" }}>₹{cr(c.eligible_value)}</td>
+                  <td style={{ ...td0, fontWeight: 700, color: "#00D4AA" }}>e₹{cr(c.eligible_value)}</td>
                   <td style={td0}><span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 10px", borderRadius: "20px", fontSize: "11px", fontWeight: 600, background: c.status==="LOCKED"?"#FEF3C7":"#ECFDF5", color: c.status==="LOCKED"?"#92400E":"#065F46" }}><span style={{ width: 5, height: 5, borderRadius: "50%", background: c.status==="LOCKED"?"#F59E0B":"#10B981" }} />{c.status}</span></td>
                 </tr>
               ))}
@@ -156,3 +156,5 @@ function PageHeader({ user }: { user: any }) {
     </div>
   );
 }
+
+

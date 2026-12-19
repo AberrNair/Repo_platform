@@ -2,7 +2,7 @@
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 
-const fmtCr = (n: number) => `₹${(n / 1e7).toFixed(2)} Cr`;
+const fmtCr = (n: number) => `e₹${(n / 1e7).toFixed(2)} Cr`;
 const fmtPct = (n: number) => `${(n * 100).toFixed(1)}%`;
 
 interface CollateralToken {
@@ -54,7 +54,7 @@ export default function Collateral() {
   const capacityPct = member ? Math.min((member.borrowingLimit / Math.max(totalEV, 1)) * 100, 100) : 0;
 
   const stats = [
-    { label: "Total Market Value", value: fmtCr(totalMV), accent: "#00D4AA", icon: "₹", sub: `${tokens.length} tokens` },
+    { label: "Total Market Value", value: fmtCr(totalMV), accent: "#00D4AA", icon: "e₹", sub: `${tokens.length} tokens` },
     { label: "Eligible After Haircut", value: fmtCr(totalEV), accent: "#3B82F6", icon: "✓", sub: "Post haircut value" },
     { label: "Available Tokens", value: String(available), accent: "#10B981", icon: "◆", sub: "Ready to pledge" },
     { label: "Locked Tokens", value: String(locked), accent: "#F59E0B", icon: "🔒", sub: "In active trades" },
@@ -74,7 +74,7 @@ export default function Collateral() {
           </div>
           <div style={{ display: "flex", gap: "8px" }}>
             <div style={{ padding: "6px 14px", borderRadius: "20px", background: "rgba(0,212,170,0.15)", border: "1px solid rgba(0,212,170,0.3)", fontSize: "11px", fontWeight: "600", color: "#00D4AA" }}>
-              ARCL Basket Model
+              Collateral Basket Model
             </div>
             <div style={{ padding: "6px 14px", borderRadius: "20px", background: "rgba(59,130,246,0.15)", border: "1px solid rgba(59,130,246,0.3)", fontSize: "11px", fontWeight: "600", color: "#60A5FA" }}>
               Hyperledger Fabric
@@ -180,7 +180,7 @@ export default function Collateral() {
         {/* Haircut reference */}
         <div style={{ background: "#FFFFFF", borderRadius: "14px", padding: "20px", border: "1px solid #E2E8F0", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
           <div style={{ marginBottom: "16px" }}>
-            <div style={{ fontSize: "13px", fontWeight: "600", color: "#0F172A", marginBottom: "4px" }}>ARCL Haircut Reference</div>
+            <div style={{ fontSize: "13px", fontWeight: "600", color: "#0F172A", marginBottom: "4px" }}>Haircut Reference</div>
             <div style={{ fontSize: "12px", color: "#94A3B8" }}>Eligible value = market value × (1 − haircut rate)</div>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "12px" }}>
@@ -201,3 +201,6 @@ export default function Collateral() {
     </div>
   );
 }
+
+
+

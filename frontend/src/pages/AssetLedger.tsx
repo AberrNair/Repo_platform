@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 
-const fmtCr = (n: number) => `₹${(n / 1e7).toFixed(2)} Cr`;
+const fmtCr = (n: number) => `e₹${(n / 1e7).toFixed(2)} Cr`;
 const fmtDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
 const RATING_STYLE: Record<string, { bg: string; color: string; border: string }> = {
@@ -38,6 +38,7 @@ const BOND_TYPE: Record<string, string> = {
 interface Token {
   token_id: string;
   owner_did: string;
+  custodian_did: string | null;
   isin: string;
   quantity: number;
   market_value: number;
@@ -117,10 +118,10 @@ export default function AssetLedger() {
         <div style={{ padding: "16px 20px", borderRadius: "12px", background: "linear-gradient(135deg, #0A0F1E, #0F1A2E)", border: "1px solid rgba(0,212,170,0.2)", marginBottom: "20px", display: "flex", gap: "16px" }}>
           <div style={{ fontSize: "24px", flexShrink: 0 }}>🔗</div>
           <div>
-            <div style={{ fontSize: "13px", fontWeight: 700, color: "#00D4AA", marginBottom: "6px" }}>How Tokenization Works on FSV Lab</div>
+            <div style={{ fontSize: "13px", fontWeight: 700, color: "#00D4AA", marginBottom: "6px" }}>How Tokenization Works on Repo Tokenization</div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: "16px" }}>
               {[
-                { step: "1", label: "Bond deposited", desc: "Borrower deposits NCD/CP/CD from their NSDL/CDSL demat account into ARCL pool" },
+                { step: "1", label: "Bond deposited", desc: "Borrower deposits NCD/CP/CD from their NSDL/CDSL demat account into clearing pool" },
                 { step: "2", label: "Token minted", desc: "tokenizeCollateral() chaincode mints a CollateralToken on Hyperledger Fabric world state" },
                 { step: "3", label: "Ownership on chain", desc: "Physical bond stays in NSDL/CDSL. Only the ownership record moves on-chain — collateral immobilisation" },
               ].map(s => (
@@ -185,14 +186,14 @@ export default function AssetLedger() {
               <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "900px" }}>
                 <thead>
                   <tr>
-                    {["Token ID","Owner","ISIN","Bond Type","Basket","Rating","Market Value","Haircut","Eligible Value","Status","Minted"].map(h => (
+                    {["Token ID","Pledged By","Held By","ISIN","Bond Type","Basket","Rating","Market Value","Haircut","Eligible Value","Status","Minted"].map(h => (
                       <th key={h} style={th}>{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.length === 0 && (
-                    <tr><td colSpan={11} style={{ ...td0, textAlign: "center", color: "#94A3B8", padding: "40px" }}>No tokens found.</td></tr>
+                    <tr><td colSpan={12} style={{ ...td0, textAlign: "center", color: "#94A3B8", padding: "40px" }}>No tokens found.</td></tr>
                   )}
                   {filtered.map((t, i) => {
                     const rs = RATING_STYLE[t.rating] ?? { bg: "#F8FAFC", color: "#64748B", border: "#E2E8F0" };
@@ -205,6 +206,15 @@ export default function AssetLedger() {
                         style={{ cursor: "pointer", background: isSelected ? "#F5F3FF" : i%2===0 ? "#FFFFFF" : "#FAFBFF", borderBottom: "1px solid #F8FAFC", borderLeft: isSelected ? "3px solid #A78BFA" : "3px solid transparent", transition: "all 0.1s ease" }}>
                         <td style={{ ...td0, fontFamily: "monospace", fontSize: "10px", color: "#94A3B8" }}>{t.token_id.slice(0,16)}...</td>
                         <td style={{ ...td0, fontSize: "12px", fontWeight: 500, color: "#0F172A" }}>{getMemberName(t.owner_did)}</td>
+                        <td style={td0}>
+                          {t.custodian_did && t.custodian_did !== t.owner_did ? (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "12px", fontWeight: 700, color: "#F59E0B" }}>
+                              🔒 {getMemberName(t.custodian_did)}
+                            </span>
+                          ) : (
+                            <span style={{ fontSize: "11px", color: "#94A3B8" }}>Self-custodied</span>
+                          )}
+                        </td>
                         <td style={{ ...td0, fontFamily: "monospace", fontSize: "11px", color: "#0F172A", fontWeight: 600 }}>{t.isin}</td>
                         <td style={td0}><span style={{ padding: "2px 8px", borderRadius: "5px", fontSize: "10px", fontWeight: 700, background: "#1E293B", color: "#94A3B8" }}>{bt}</span></td>
                         <td style={td0}><span style={{ padding: "2px 8px", borderRadius: "5px", fontSize: "10px", fontWeight: 700, background: `${bc}18`, color: bc, border: `1px solid ${bc}40` }}>{t.basket_code}</span></td>
@@ -259,7 +269,8 @@ export default function AssetLedger() {
                       { label: "Bond Type", value: BOND_TYPE[selected.basket_code] ?? "NCD" },
                       { label: "Basket", value: selected.basket_code },
                       { label: "Rating", value: selected.rating },
-                      { label: "Owner", value: getMemberName(selected.owner_did) },
+                      { label: "Pledged By", value: getMemberName(selected.owner_did) },
+                      { label: "Currently Held By", value: selected.custodian_did && selected.custodian_did !== selected.owner_did ? getMemberName(selected.custodian_did) : `${getMemberName(selected.owner_did)} (self)` },
                       { label: "Quantity (face)", value: fmtCr(selected.quantity) },
                     ].map(d => (
                       <div key={d.label} style={{ display: "flex", justifyContent: "space-between", gap: "8px", paddingBottom: "8px", borderBottom: "1px solid #F8FAFC" }}>
@@ -269,6 +280,20 @@ export default function AssetLedger() {
                     ))}
                   </div>
                 </div>
+
+                {selected.custodian_did && selected.custodian_did !== selected.owner_did && (
+                  <div style={{ marginBottom: "20px", padding: "14px 16px", borderRadius: "10px", background: "#FFFBEB", border: "1px solid #FDE68A", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                    <div style={{ textAlign: "center", flex: 1 }}>
+                      <div style={{ fontSize: "10px", fontWeight: 700, color: "#94A3B8", textTransform: "uppercase", marginBottom: "4px" }}>Borrower</div>
+                      <div style={{ fontSize: "12px", fontWeight: 700, color: "#0F172A" }}>{getMemberName(selected.owner_did)}</div>
+                    </div>
+                    <div style={{ fontSize: "18px", color: "#F59E0B" }}>🔒→</div>
+                    <div style={{ textAlign: "center", flex: 1 }}>
+                      <div style={{ fontSize: "10px", fontWeight: 700, color: "#94A3B8", textTransform: "uppercase", marginBottom: "4px" }}>Lender (Custodian)</div>
+                      <div style={{ fontSize: "12px", fontWeight: 700, color: "#92400E" }}>{getMemberName(selected.custodian_did)}</div>
+                    </div>
+                  </div>
+                )}
 
                 {/* Valuation */}
                 <div style={{ marginBottom: "20px" }}>
@@ -297,6 +322,7 @@ export default function AssetLedger() {
 {`{
   "tokenId": "${selected.token_id}",
   "ownerDID": "${selected.owner_did}",
+  "custodianDID": "${selected.custodian_did ?? selected.owner_did}",
   "isin": "${selected.isin}",
   "basketCode": "${selected.basket_code}",
   "rating": "${selected.rating}",
@@ -331,10 +357,10 @@ export default function AssetLedger() {
           )}
         </div>
 
-        {/* ARCL Haircut reference */}
+        {/* the clearing corporation Haircut reference */}
         <div style={{ marginTop: "20px", background: "#FFFFFF", borderRadius: "14px", padding: "20px", border: "1px solid #E2E8F0", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
-          <div style={{ fontSize: "13px", fontWeight: 700, color: "#0F172A", marginBottom: "4px" }}>ARCL Haircut Reference — Tokenization Standards</div>
-          <div style={{ fontSize: "12px", color: "#94A3B8", marginBottom: "16px" }}>Eligible value = market value × (1 − haircut rate). Haircuts applied per ARCL circular on basket eligibility.</div>
+          <div style={{ fontSize: "13px", fontWeight: 700, color: "#0F172A", marginBottom: "4px" }}>Haircut Reference — Tokenization Standards</div>
+          <div style={{ fontSize: "12px", color: "#94A3B8", marginBottom: "16px" }}>Eligible value = market value × (1 − haircut rate). Haircuts applied per rating-based basket eligibility.</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: "12px" }}>
             {[
               { rating: "AAA", type: "NCD", haircut: "5% – 15%", color: "#00D4AA" },
@@ -355,3 +381,9 @@ export default function AssetLedger() {
     </div>
   );
 }
+
+
+
+
+
+

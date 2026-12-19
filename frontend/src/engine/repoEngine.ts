@@ -1,5 +1,5 @@
-/**
- * repoEngine.ts — FSV Lab Repo Mathematical System Core
+﻿/**
+ * repoEngine.ts — Repo Tokenization Repo Mathematical System Core
  * ------------------------------------------------------
  * Pure, side-effect-free financial functions for the corporate bond
  * tri-party repo platform. These are the single source of truth for every
@@ -10,7 +10,7 @@
  *   - All money is INR. Inputs may be rupees as numbers; outputs are rounded
  *     to whole paise (2 dp) to stay consistent with clearing-bank instructions.
  *   - Rates and haircuts are decimals: 8% p.a. => 0.08, a 10% haircut => 0.10.
- *   - Day count is ACT/365 (matches ARCL's published ready-leg formula).
+ *   - Day count is ACT/365 (matches the clearing corporation's published ready-leg formula).
  *   - Functions throw on invalid input rather than returning silent garbage,
  *     because a wrong settlement number is a critical (money-moving) defect.
  */
@@ -34,7 +34,7 @@ function assertNonNegative(label: string, value: number): void {
 }
 
 // ---------------------------------------------------------------------------
-// 1. ARCL Haircut Engine
+// 1. the clearing corporation Haircut Engine
 // ---------------------------------------------------------------------------
 
 export interface EligibleBorrowInput {
@@ -61,7 +61,7 @@ export interface EligibleBorrowResult {
  * Haircut Value       = Market Value * haircutRate
  * Eligible Borrow     = Market Value - Haircut Value
  *
- * Worked example (from the ARCL FAQ):
+ * Worked example (from the the clearing corporation FAQ):
  *   face 1,00,000 @ price 101, accrued 1,000, haircut 10%
  *   marketValue   = 1,01,000 + 1,000 = 1,02,000
  *   eligibleValue = 1,02,000 * 0.90  = 91,800
@@ -97,7 +97,7 @@ export interface ReadyLegInput {
   repoRate: number;
   /** Tenor in days. */
   tenorDays: number;
-  /** Day-count basis. Defaults to 365 (ACT/365), matching ARCL. */
+  /** Day-count basis. Defaults to 365 (ACT/365), matching the clearing corporation. */
   dayCount?: number;
 }
 
@@ -110,7 +110,7 @@ export interface ReadyLegResult {
 /**
  * Ready Leg Consideration = FaceValue / [1 + (repoRate * tenor / dayCount)]
  *
- * Worked example (from ARCL FAQ):
+ * Worked example (from the clearing corporation FAQ):
  *   Borrow Rs.100 crore for 1 day @ 8% p.a.
  *   readyLeg = 100 / (1 + 0.08 * 1/365) = Rs.99.9781 crore
  *   forwardLeg = Rs.100 crore
@@ -167,7 +167,7 @@ export interface RolloverResult {
  *
  *   Net = OldForwardLegPayable - NewReadyLegReceivable
  *
- * Worked example (from ARCL FAQ):
+ * Worked example (from the clearing corporation FAQ):
  *   Day 1: borrow 100cr @ 8%/1d  -> forward payable  = 100.0000 cr
  *   Day 2: rollover  @ 12%/1d    -> new ready recv   =  99.9671 cr
  *   Net payable = 0.0329 cr (only this amount is wired)
@@ -206,3 +206,4 @@ export function calculateRolloverObligation(
     direction,
   };
 }
+

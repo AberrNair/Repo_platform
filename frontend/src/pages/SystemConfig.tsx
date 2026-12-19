@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 
 export default function SystemConfig() {
   const baskets = [
@@ -13,9 +13,9 @@ export default function SystemConfig() {
   ];
 
   const systemParams = [
-    { param: "Initial margin rate",        value: "0.50%",            desc: "Cash margin from lenders (ARCL standard)" },
-    { param: "Max order size",             value: "₹250 crore",       desc: "Quantity freeze per order" },
-    { param: "Min order size",             value: "₹1 crore",         desc: "Minimum single order" },
+    { param: "Initial margin rate",        value: "0.50%",            desc: "Cash margin from lenders (the clearing corporation standard)" },
+    { param: "Max order size",             value: "e₹250 crore",       desc: "Quantity freeze per order" },
+    { param: "Min order size",             value: "e₹1 crore",         desc: "Minimum single order" },
     { param: "Settlement cycles",          value: "T+0, T+1",         desc: "Available options" },
     { param: "T+0 trading window",         value: "9:00 AM – 1:00 PM",desc: "Same-day settlement orders" },
     { param: "T+1 trading window",         value: "9:00 AM – 5:00 PM",desc: "Next-day settlement orders" },
@@ -26,18 +26,18 @@ export default function SystemConfig() {
   ];
 
   const fees = [
-    { name: "Admission fee (Clearing Member)", amount: "₹50,000 + 18% GST" },
-    { name: "Admission fee (Participant)",     amount: "₹50,000 + 18% GST" },
-    { name: "Annual fee",                      amount: "₹10,000 + GST" },
-    { name: "Interest-free deposit",           amount: "₹1,00,000" },
-    { name: "Transaction charges",             amount: "₹15 per crore (min ₹15, max ₹1,500)" },
+    { name: "Admission fee (Clearing Member)", amount: "e₹50,000 + 18% GST" },
+    { name: "Admission fee (Participant)",     amount: "e₹50,000 + 18% GST" },
+    { name: "Annual fee",                      amount: "e₹10,000 + GST" },
+    { name: "Interest-free deposit",           amount: "e₹1,00,000" },
+    { name: "Transaction charges",             amount: "e₹15 per crore (min e₹15, max e₹1,500)" },
     { name: "Stamp duty",                      amount: "0.00001% on interest component" },
   ];
 
   return (
     <div className="mx-auto max-w-5xl p-6">
       <h1 className="text-2xl font-semibold text-slate-900">System Configuration</h1>
-      <p className="mt-1 text-sm text-slate-500">Platform parameters, basket master, fee schedule. Source: ARCL operational framework.</p>
+      <p className="mt-1 text-sm text-slate-500">Platform parameters, basket master, fee schedule. Source: the clearing corporation operational framework.</p>
 
       <Section title="System Parameters">
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -90,7 +90,7 @@ export default function SystemConfig() {
         </div>
       </Section>
 
-      <p className="mt-4 text-center text-xs text-slate-400">Source: ARCL · arclindia.com · Subject to SEBI and RBI guidelines</p>
+      <p className="mt-4 text-center text-xs text-slate-400">Source: the clearing corporation · arclindia.com · Subject to SEBI and RBI guidelines</p>
     </div>
   );
 }
@@ -98,3 +98,5 @@ export default function SystemConfig() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return <div className="mt-6"><h2 className="mb-3 text-sm font-semibold text-slate-900">{title}</h2>{children}</div>;
 }
+
+

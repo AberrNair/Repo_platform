@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 
-const fmtCr = (n: number) => `₹${(n / 1e7).toFixed(2)} Cr`;
+const fmtCr = (n: number) => `e₹${(n / 1e7).toFixed(2)} Cr`;
 
 export default function RegulatoryReport() {
   const [data, setData] = useState<any>(null);
@@ -84,7 +84,7 @@ export default function RegulatoryReport() {
         ))}
 
         <div style={{ textAlign: "center", fontSize: "11px", color: "#94A3B8", paddingTop: "8px" }}>
-          FSV Lab Repo Platform · {new Date(data.reportDate).toLocaleString("en-IN")} · SEBI SECC 2018 / RBI PSS Act 2007
+          Repo Tokenization Repo Platform · {new Date(data.reportDate).toLocaleString("en-IN")} · SEBI SECC 2018 / RBI PSS Act 2007
         </div>
       </div>
     </div>
@@ -108,3 +108,6 @@ function PageHeader() {
     </div>
   );
 }
+
+
+

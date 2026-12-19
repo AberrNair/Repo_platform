@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 
-const fmtCr = (n: number) => `₹${(n / 1e7).toFixed(2)} Cr`;
+const fmtCr = (n: number) => `e₹${(n / 1e7).toFixed(2)} Cr`;
 const fmtDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
 export default function ObligationReport() {
@@ -89,3 +89,5 @@ function PageHeader() {
     </div>
   );
 }
+
+

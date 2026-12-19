@@ -1,7 +1,7 @@
-/**
+﻿/**
  * ledger/FabricLedger.ts — Hyperledger Fabric Gateway adapter (Module 4).
  *
- * Invokes the FSV Lab Go chaincode via the Fabric Gateway SDK.
+ * Invokes the Repo Tokenization Go chaincode via the Fabric Gateway SDK.
  * Activated by setting LEDGER=fabric in the backend environment.
  *
  * PREREQUISITES (run these once):
@@ -12,8 +12,8 @@
  *
  * REQUIRED ENVIRONMENT VARIABLES:
  *   FABRIC_PEER_ENDPOINT    — e.g. "localhost:7051"
- *   FABRIC_PEER_HOST_ALIAS  — e.g. "peer0.fsvlab.fsvlab.local"
- *   FABRIC_MSP_ID           — e.g. "FSVLabMSP"
+ *   FABRIC_PEER_HOST_ALIAS  — e.g. "peer0.repotoken.repotoken.local"
+ *   FABRIC_MSP_ID           — e.g. "RepoTokenizationMSP"
  *   FABRIC_TLS_CERT_PATH    — path to peer TLS CA cert (pem)
  *   FABRIC_IDENTITY_CERT    — base64 admin cert (from connection-profile.json)
  *   FABRIC_IDENTITY_KEY     — base64 admin private key
@@ -59,7 +59,7 @@ export class FabricLedger implements LedgerClient {
 
     const endpoint    = process.env.FABRIC_PEER_ENDPOINT!;
     const hostAlias   = process.env.FABRIC_PEER_HOST_ALIAS ?? endpoint.split(":")[0];
-    const mspId       = process.env.FABRIC_MSP_ID ?? "FSVLabMSP";
+    const mspId       = process.env.FABRIC_MSP_ID ?? "RepoTokenizationMSP";
     const tlsCertPath = process.env.FABRIC_TLS_CERT_PATH;
     const certB64     = process.env.FABRIC_IDENTITY_CERT!;
     const keyB64      = process.env.FABRIC_IDENTITY_KEY!;
@@ -152,3 +152,4 @@ export class FabricLedger implements LedgerClient {
     return JSON.parse(Buffer.from(bytes).toString("utf8"));
   }
 }
+

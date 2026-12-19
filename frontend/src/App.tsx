@@ -10,6 +10,7 @@ import Risk from "./pages/Risk";
 import AuditLog from "./pages/AuditLog";
 import Settlement from "./pages/Settlement";
 import Collateral from "./pages/Collateral";
+import AssetLedger from "./pages/AssetLedger";
 import Rollover from "./pages/Rollover";
 import LenderFunds from "./pages/LenderFunds";
 import Notifications from "./pages/Notifications";
@@ -23,7 +24,7 @@ import TradeDesk, { type RepoOrderPayload, type OrderResult } from "./components
 import LiveTicker from "./components/LiveTicker";
 
 type Tab =
-  | "trade" | "settlement" | "collateral" | "rollover" | "lenderfunds"
+  | "trade" | "settlement" | "collateral" | "assetledger" | "rollover" | "lenderfunds"
   | "portfolio" | "risk" | "notifications"
   | "exposurelimits" | "tradereport" | "obligationreport" | "regulatoryreport"
   | "ftrac" | "systemconfig" | "kyc" | "audit";
@@ -93,14 +94,15 @@ const NAV_GROUPS: NavGroup[] = [
       { tab: "trade",       icon: "⚡", label: "Trade Desk",   roles: ALL },
       { tab: "settlement",  icon: "🏦", label: "Settlement",   roles: ADMIN_ONLY },
       { tab: "rollover",    icon: "↺",  label: "Rollover",     roles: ["ADMIN", "CLEARING_MEMBER", "BORROWER"] },
-      { tab: "lenderfunds", icon: "₹",  label: "Lender Funds", roles: ["ADMIN", "CLEARING_MEMBER", "LENDER"] },
+      { tab: "lenderfunds", icon: "e₹",  label: "Lender Funds", roles: ["ADMIN", "CLEARING_MEMBER", "LENDER"] },
     ],
   },
   {
     id: "positions", label: "Positions", color: "#3B82F6", roles: ALL,
     items: [
-      { tab: "collateral", icon: "◆", label: "Collateral", roles: ["ADMIN", "CLEARING_MEMBER", "BORROWER"] },
-      { tab: "portfolio",  icon: "▦", label: "Portfolio",  roles: ALL },
+      { tab: "collateral",  icon: "◆", label: "Collateral",   roles: ["ADMIN", "CLEARING_MEMBER", "BORROWER"] },
+      { tab: "assetledger", icon: "⇄", label: "Asset Ledger", roles: ALL },
+      { tab: "portfolio",   icon: "▦", label: "Portfolio",    roles: ALL },
     ],
   },
   {
@@ -131,7 +133,7 @@ const NAV_GROUPS: NavGroup[] = [
 ];
 
 const PAGE_TITLES: Record<Tab, string> = {
-  trade: "Trade Desk", settlement: "Settlement Queue", collateral: "Collateral Management",
+  trade: "Trade Desk", settlement: "Settlement Queue", collateral: "Collateral Management", assetledger: "Asset Ledger \u2014 Custody Tracking",
   rollover: "Rollover Management", lenderfunds: "Lender Funds", portfolio: "Portfolio & Positions",
   risk: "Risk Dashboard", notifications: "Alerts & Notifications", exposurelimits: "Exposure Limits",
   tradereport: "Trade Report", obligationreport: "Obligation Report", regulatoryreport: "Regulatory Reports",
@@ -202,7 +204,7 @@ function Shell() {
     <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#0A0F1E" }}>
       <div style={{ textAlign: "center" }}>
         <div style={{ width: "36px", height: "36px", border: "2px solid #00D4AA", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto 12px" }} />
-        <div style={{ color: "#64748B", fontSize: "13px" }}>Loading FSV Lab...</div>
+        <div style={{ color: "#64748B", fontSize: "13px" }}>Loading Repo Tokenization...</div>
       </div>
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
@@ -267,7 +269,7 @@ function Shell() {
           <div style={{ width: "30px", height: "30px", borderRadius: "8px", flexShrink: 0, background: "linear-gradient(135deg, #00D4AA, #0099CC)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "13px", fontWeight: 800, color: "#0A0F1E" }}>F</div>
           {!collapsed && (
             <div style={{ overflow: "hidden" }}>
-              <div style={{ color: "#FFFFFF", fontWeight: 700, fontSize: "13px", whiteSpace: "nowrap" }}>FSV Lab</div>
+              <div style={{ color: "#FFFFFF", fontWeight: 700, fontSize: "13px", whiteSpace: "nowrap" }}>Repo Tokenization</div>
               <div style={{ color: "#00D4AA", fontSize: "9px", fontWeight: 600, letterSpacing: "0.1em", whiteSpace: "nowrap" }}>REPO PLATFORM</div>
             </div>
           )}
@@ -332,7 +334,7 @@ function Shell() {
               onMouseLeave={e => (e.currentTarget as HTMLElement).style.color = "#94A3B8"}>☰</button>
             <div>
               <div style={{ fontSize: "14px", fontWeight: 700, color: "#0F172A" }}>{PAGE_TITLES[activeTab]}</div>
-              <div style={{ fontSize: "10px", color: "#94A3B8", marginTop: "1px" }}>FSV Lab · AMC Repo Clearing · Hyperledger Fabric</div>
+              <div style={{ fontSize: "10px", color: "#94A3B8", marginTop: "1px" }}>Repo Tokenization · Tokenized Repo Clearing · Hyperledger Fabric</div>
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -350,6 +352,7 @@ function Shell() {
           {activeTab === "trade"            && <TradeDesk onSubmitOrder={handleOrder} />}
           {activeTab === "settlement"       && isAdmin && <Settlement />}
           {activeTab === "collateral"       && <Collateral />}
+          {activeTab === "assetledger"      && <AssetLedger />}
           {activeTab === "rollover"         && <Rollover />}
           {activeTab === "lenderfunds"      && <LenderFunds />}
           {activeTab === "portfolio"        && <Portfolio />}
@@ -367,11 +370,11 @@ function Shell() {
 
         <footer style={{ background: "#FFFFFF", borderTop: "1px solid #F1F5F9", padding: "8px 24px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", gap: "16px" }}>
-            {["SEBI · SECC Regulations 2018", "RBI · PSS Act 2007", "Modelled on ARCL"].map(t => (
+            {["SEBI · SECC Regulations 2018", "RBI · PSS Act 2007", "Standard repo conventions"].map(t => (
               <span key={t} style={{ fontSize: "10px", color: "#CBD5E1" }}>{t}</span>
             ))}
           </div>
-          <span style={{ fontSize: "10px", color: "#CBD5E1" }}>FSV Lab R&D · v1.0</span>
+          <span style={{ fontSize: "10px", color: "#CBD5E1" }}>Repo Tokenization · v1.0</span>
         </footer>
       </div>
 
@@ -383,3 +386,7 @@ function Shell() {
 export default function App() {
   return <AuthProvider><Shell /></AuthProvider>;
 }
+
+
+
+

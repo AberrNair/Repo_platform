@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 
-const fmtCr = (n: number) => `₹${(n / 1e7).toFixed(4)} Cr`;
+const fmtCr = (n: number) => `e₹${(n / 1e7).toFixed(4)} Cr`;
 const fmtDate = (s: string) => {
   try { return new Date(s).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }); }
   catch { return s; }
@@ -56,7 +56,7 @@ export default function FTracReport() {
           <div style={{ fontSize: "20px", flexShrink: 0 }}>📡</div>
           <div>
             <div style={{ fontSize: "13px", fontWeight: 700, color: "#00D4AA", marginBottom: "4px" }}>What is F-TRAC?</div>
-            <div style={{ fontSize: "12px", color: "#64748B", lineHeight: 1.6 }}>F-TRAC (FIMMDA Trade Reporting & Confirmation) is the RBI-mandated system for reporting all corporate bond repo transactions within 15 minutes of execution. FSV Lab auto-generates F-TRAC compliant reports from the live ledger. In production this connects directly to the FIMMDA API for real-time submission.</div>
+            <div style={{ fontSize: "12px", color: "#64748B", lineHeight: 1.6 }}>F-TRAC (FIMMDA Trade Reporting & Confirmation) is the RBI-mandated system for reporting all corporate bond repo transactions within 15 minutes of execution. Repo Tokenization auto-generates F-TRAC compliant reports from the live ledger. In production this connects directly to the FIMMDA API for real-time submission.</div>
           </div>
         </div>
 
@@ -132,7 +132,7 @@ export default function FTracReport() {
             </div>
 
             <div style={{ marginTop: "16px", padding: "14px 18px", borderRadius: "10px", background: "#F8FAFC", border: "1px solid #F1F5F9", fontSize: "12px", color: "#94A3B8", lineHeight: 1.6 }}>
-              <strong style={{ color: "#475569" }}>Regulatory note:</strong> Under RBI Master Directions on Repo in Corporate Debt Securities, all repo trades must be reported to F-TRAC within 15 minutes of execution. FSV Lab auto-generates this report from the live Hyperledger Fabric ledger. In production, this connects directly to the FIMMDA API endpoint for real-time submission to RBI and SEBI.
+              <strong style={{ color: "#475569" }}>Regulatory note:</strong> Under RBI Master Directions on Repo in Corporate Debt Securities, all repo trades must be reported to F-TRAC within 15 minutes of execution. Repo Tokenization auto-generates this report from the live Hyperledger Fabric ledger. In production, this connects directly to the FIMMDA API endpoint for real-time submission to RBI and SEBI.
             </div>
           </>
         )}
@@ -140,3 +140,6 @@ export default function FTracReport() {
     </div>
   );
 }
+
+
+

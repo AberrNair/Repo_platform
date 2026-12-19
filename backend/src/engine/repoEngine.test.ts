@@ -1,5 +1,5 @@
-/**
- * repoEngine.test.ts — assertions pinning the engine to the ARCL FAQ examples.
+﻿/**
+ * repoEngine.test.ts — assertions pinning the engine to the the clearing corporation FAQ examples.
  * Run with: npm test  (uses tsx; no test framework needed).
  */
 
@@ -17,8 +17,8 @@ function check(name: string, fn: () => void) {
   console.log(`  ok  ${name}`);
 }
 
-// 1. Haircut — ARCL example: face 100000 @101, accrued 1000, hc 10% => 91800
-check("haircut: eligible borrow value matches ARCL example", () => {
+// 1. Haircut — the clearing corporation example: face 100000 @101, accrued 1000, hc 10% => 91800
+check("haircut: eligible borrow value matches the clearing corporation example", () => {
   const r = calculateEligibleBorrowValue({
     marketPrice: 101,
     faceUnits: 100000,
@@ -30,8 +30,8 @@ check("haircut: eligible borrow value matches ARCL example", () => {
   assert.equal(r.eligibleBorrowValue, 91800);
 });
 
-// 2. Ready leg — ARCL example: 100cr @8% 1d => 99.9781cr
-check("ready leg: 100cr @8% overnight matches ARCL example", () => {
+// 2. Ready leg — the clearing corporation example: 100cr @8% 1d => 99.9781cr
+check("ready leg: 100cr @8% overnight matches the clearing corporation example", () => {
   const r = calculateReadyLegConsideration({
     faceValue: 1_000_000_000,
     repoRate: 0.08,
@@ -41,8 +41,8 @@ check("ready leg: 100cr @8% overnight matches ARCL example", () => {
   assert.equal(r.forwardLeg, 1_000_000_000);
 });
 
-// 3. Rollover — ARCL example: old fwd 100cr, new 12% 1d => net 0.0329cr payable
-check("rollover: net obligation matches ARCL example", () => {
+// 3. Rollover — the clearing corporation example: old fwd 100cr, new 12% 1d => net 0.0329cr payable
+check("rollover: net obligation matches the clearing corporation example", () => {
   const r = calculateRolloverObligation({
     oldForwardLegPayable: 1_000_000_000,
     faceValue: 1_000_000_000,
@@ -73,3 +73,4 @@ check("validation: rejects non-positive tenor", () => {
 });
 
 console.log(`\n${passed} checks passed.`);
+

@@ -29,7 +29,7 @@ const TENORS = [
 ] as const;
 
 const MIBOR_REFERENCE = 6.85;
-const fmtCr = (n: number) => `₹${(n / 1e7).toFixed(2)} Cr`;
+const fmtCr = (n: number) => `e₹${(n / 1e7).toFixed(2)} Cr`;
 
 export interface RepoOrderPayload {
   side: Side; basketCode: string; tenorDays: number; settlementCycle: Cycle;
@@ -147,7 +147,7 @@ export default function TradeDesk({ onSubmitOrder }: TradeDeskProps) {
             <p style={{ fontSize: "13px", color: "#64748B", margin: 0 }}>
               {isLender
                 ? "Browse live borrower requests and deploy capital, or place a standing lend order."
-                : "Place a tri-party repo order. Ready-leg consideration previewed live using the ARCL day-count formula."}
+                : "Place a tri-party repo order. Ready-leg consideration previewed live using the standard day-count formula."}
             </p>
           </div>
           <div />
@@ -203,6 +203,7 @@ export default function TradeDesk({ onSubmitOrder }: TradeDeskProps) {
           </div>
         )}
 
+        {!isLender && (
         <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "24px", maxWidth: "760px" }}>
           {/* Order ticket */}
           <div style={{ background: "#FFFFFF", borderRadius: "14px", border: "1px solid #E2E8F0", padding: "24px", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
@@ -254,18 +255,18 @@ export default function TradeDesk({ onSubmitOrder }: TradeDeskProps) {
             </div>
 
             <div style={{ marginBottom: "20px" }}>
-              <label style={lbl}>Quantity (Rs. crore) · min {MIN_QTY_CR}, max {MAX_QTY_CR}</label>
+              <label style={lbl}>Quantity (e₹crore) · min {MIN_QTY_CR}, max {MAX_QTY_CR}</label>
               <input type="number" step="1" min={MIN_QTY_CR} max={MAX_QTY_CR} value={qtyInput} onChange={e => setQtyInput(e.target.value)} style={inp} />
             </div>
 
             <div style={{ borderRadius: "12px", background: "linear-gradient(135deg, #0A0F1E, #0F1A2E)", border: "1px solid rgba(0,212,170,0.2)", padding: "16px 20px", marginBottom: "16px" }}>
-              <div style={{ fontSize: "10px", fontWeight: 700, color: "#00D4AA", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "12px" }}>Settlement preview — ARCL formula</div>
+              <div style={{ fontSize: "10px", fontWeight: 700, color: "#00D4AA", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "12px" }}>Settlement preview — standard day-count formula</div>
               {preview ? (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px" }}>
                   {[
-                    { label: "Ready leg (Leg 1)", value: `Rs. ${inr(preview.readyLeg)}`, color: "#E2E8F0" },
-                    { label: "Forward leg (Leg 2)", value: `Rs. ${inr(preview.forwardLeg)}`, color: "#E2E8F0" },
-                    { label: isLender ? "Interest you earn" : "Interest cost", value: `Rs. ${inr(preview.interestEarned)}`, color: "#00D4AA" },
+                    { label: "Ready leg (Leg 1)", value: `e₹${inr(preview.readyLeg)}`, color: "#E2E8F0" },
+                    { label: "Forward leg (Leg 2)", value: `e₹${inr(preview.forwardLeg)}`, color: "#E2E8F0" },
+                    { label: isLender ? "Interest you earn" : "Interest cost", value: `e₹${inr(preview.interestEarned)}`, color: "#00D4AA" },
                   ].map(d => (
                     <div key={d.label}>
                       <div style={{ fontSize: "10px", color: "#475569", marginBottom: "5px" }}>{d.label}</div>
@@ -297,10 +298,18 @@ export default function TradeDesk({ onSubmitOrder }: TradeDeskProps) {
             )}
           </div>
         </div>
+        )}
       </div>
     </div>
   );
 }
+
+
+
+
+
+
+
 
 
 

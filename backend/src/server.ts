@@ -52,7 +52,8 @@ import { notificationsRouter } from "./routes/notifications.js";
   attachWebSocket(server);
 
   server.listen(PORT, () => {
-    console.log(`FSV Lab backend on http://localhost:${PORT}`);
-    console.log("All 20 screens active. Demo: borrower@fsvlab.test · lender@fsvlab.test · admin@fsvlab.test");
+    console.log(`Repo Tokenization backend on http://localhost:${PORT}`);
+    console.log("All 20 screens active. Demo: borrower@repotoken.test · lender@repotoken.test · admin@repotoken.test");
   });
 })();
+

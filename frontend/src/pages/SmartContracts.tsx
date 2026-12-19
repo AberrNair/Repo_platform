@@ -1,4 +1,4 @@
-export default function SmartContracts() {
+﻿export default function SmartContracts() {
   const contracts = [
     { name: "RegisterMember", trigger: "KYC approval", inputs: ["entityDID", "memberType", "creditLimit"], output: "Member record on-chain", desc: "Mints a verified member record in Fabric world state. Called when admin approves KYC." },
     { name: "TokenizeCollateral", trigger: "Borrower deposits bonds", inputs: ["borrowerDID", "isin", "quantity", "marketValue", "haircutRate"], output: "CollateralToken minted", desc: "Creates a digital ownership certificate for the pledged bond. Bond stays in NSDL/CDSL — only ownership record moves on-chain (collateral immobilisation)." },
@@ -7,7 +7,7 @@ export default function SmartContracts() {
     { name: "MarkToMarket", trigger: "Nightly cron (FIMMDA prices)", inputs: ["tradeId", "newMarketPrice", "newHaircutRate"], output: "Updated collateral value, margin call if shortfall", desc: "Revalues collateral at latest FIMMDA price. Fires MarginCallRequired event if coverage drops below 100%." },
     { name: "TriggerMarginCall", trigger: "MTM detects shortfall", inputs: ["tradeId", "shortfallAmount"], output: "MarginCall record on-chain", desc: "Creates an immutable MarginCall record. Pauses new orders from the defaulting borrower." },
     { name: "ExecuteForwardLeg", trigger: "Admin settles Leg 2", inputs: ["tradeId", "clearingBankRef"], output: "Trade → SETTLED, collateral → AVAILABLE", desc: "Records forward leg settlement. Releases collateral token back to borrower." },
-    { name: "RolloverTrade", trigger: "Admin approves rollover", inputs: ["tradeId", "newRate", "newTenor", "netCashRef"], output: "Old contract ROLLED, new RepoTrade", desc: "Archives old contract, creates new one with updated terms. Records ARCL net settlement amount." },
+    { name: "RolloverTrade", trigger: "Admin approves rollover", inputs: ["tradeId", "newRate", "newTenor", "netCashRef"], output: "Old contract ROLLED, new RepoTrade", desc: "Archives old contract, creates new one with updated terms. Records the clearing corporation net settlement amount." },
     { name: "FlagISINIneligible", trigger: "Corporate action / downgrade", inputs: ["isin", "reason", "effectiveDate"], output: "ISIN removed from all baskets", desc: "Marks bond ineligible. Prevents new tokenization. Notifies affected members." },
     { name: "RevokeMembership", trigger: "Admin: default or breach", inputs: ["entityDID", "reason"], output: "Member frozen, SGF waterfall triggered", desc: "Freezes all active trades. Blocks new orders. Triggers Settlement Guarantee Fund default waterfall." },
     { name: "QueryTradeHistory", trigger: "Explorer / audit request", inputs: ["tradeId"], output: "Full immutable lifecycle log", desc: "Returns complete on-chain history of a trade. Read-only evaluate transaction." },

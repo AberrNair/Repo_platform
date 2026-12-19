@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+﻿import { randomBytes } from "node:crypto";
 import { db } from "../db/index.js";
 import { recordLedgerTx } from "../db/ledgerSchema.js";
 import type {
@@ -82,17 +82,21 @@ export class MockLedger implements LedgerClient {
       throw new Error(`ready leg requires PENDING trade, got ${trade.status}`);
     }
 
+    // Tokenised e\u20b9 (wCBDC) settlement reference \u2014 the cash leg's on-chain equivalent
+    // of clearingBankRef, generated atomically with the collateral lock below.
+    const cbdcHashReady = "e\u20b9-" + txHash().slice(2, 18);
+
     const tx = db.transaction(() => {
       db.prepare(
-        `UPDATE collateral_tokens SET status = 'LOCKED', locked_to_trade = ?, last_updated = ?
+        `UPDATE collateral_tokens SET status = 'LOCKED', locked_to_trade = ?, custodian_did = ?, last_updated = ?
          WHERE token_id = ?`
-      ).run(trade.trade_hash, new Date().toISOString(), trade.collateral_token);
+      ).run(trade.trade_hash, trade.lender_did, new Date().toISOString(), trade.collateral_token);
       db.prepare(`UPDATE members SET borrowing_limit = borrowing_limit - ? WHERE did = ?`)
         .run(trade.ready_leg_value, trade.borrower_did);
       db.prepare(`UPDATE members SET lending_capacity = lending_capacity - ? WHERE did = ?`)
         .run(trade.ready_leg_value, trade.lender_did);
-      db.prepare(`UPDATE trades SET status = 'ACTIVE', ready_leg_bank_ref = ? WHERE trade_id = ?`)
-        .run(clearingBankRef, tradeId);
+      db.prepare(`UPDATE trades SET status = 'ACTIVE', ready_leg_bank_ref = ?, cbdc_settlement_hash_ready = ? WHERE trade_id = ?`)
+        .run(clearingBankRef, cbdcHashReady, tradeId);
     });
     tx();
 
@@ -120,10 +124,14 @@ export class MockLedger implements LedgerClient {
     const token = db.prepare(`SELECT * FROM collateral_tokens WHERE token_id = ?`)
       .get(trade.collateral_token) as any;
 
+    // Tokenised e\u20b9 (wCBDC) settlement reference for the forward-leg repayment \u2014
+    // generated atomically with the collateral release below (atomic DvP).
+    const cbdcHashForward = "e\u20b9-" + txHash().slice(2, 18);
+
     const now = new Date().toISOString();
     const tx = db.transaction(() => {
       db.prepare(
-        `UPDATE collateral_tokens SET status = 'AVAILABLE', locked_to_trade = NULL, last_updated = ?
+        `UPDATE collateral_tokens SET status = 'AVAILABLE', locked_to_trade = NULL, custodian_did = owner_did, last_updated = ?
          WHERE token_id = ?`
       ).run(now, trade.collateral_token);
       db.prepare(`UPDATE members SET borrowing_limit = borrowing_limit + ? WHERE did = ?`)
@@ -131,9 +139,9 @@ export class MockLedger implements LedgerClient {
       db.prepare(`UPDATE members SET lending_capacity = lending_capacity + ? WHERE did = ?`)
         .run(trade.ready_leg_value, trade.lender_did);
       db.prepare(
-        `UPDATE trades SET status = 'SETTLED', forward_leg_bank_ref = ?, settled_at = ?
+        `UPDATE trades SET status = 'SETTLED', forward_leg_bank_ref = ?, cbdc_settlement_hash_forward = ?, settled_at = ?
          WHERE trade_id = ?`
-      ).run(clearingBankRef, now, tradeId);
+      ).run(clearingBankRef, cbdcHashForward, now, tradeId);
     });
     tx();
 
@@ -156,3 +164,4 @@ export class MockLedger implements LedgerClient {
     return history.get(tradeId) ?? [];
   }
 }
+

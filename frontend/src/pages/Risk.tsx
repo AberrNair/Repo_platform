@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { api, type RiskDashboard } from "../lib/api";
 
-const fmtCr = (n: number) => `₹${(n / 1e7).toFixed(2)} Cr`;
+const fmtCr = (n: number) => `e₹${(n / 1e7).toFixed(2)} Cr`;
 const fmtPct = (n: number) => `${n.toFixed(1)}%`;
 
 function utilColor(pct: number): string {
@@ -152,7 +152,7 @@ export default function Risk() {
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div>
                   <div style={{ fontSize: "10px", fontWeight: "700", color: "#00D4AA", letterSpacing: "0.1em", textTransform: "uppercase" }}>Settlement Guarantee Fund</div>
-                  <div style={{ fontSize: "12px", color: "#64748B", marginTop: "2px" }}>ARCL-style default waterfall active</div>
+                  <div style={{ fontSize: "12px", color: "#64748B", marginTop: "2px" }}>the clearing corporation-style default waterfall active</div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                   <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#00D4AA" }} />
@@ -211,3 +211,6 @@ function PageHeader() {
     </div>
   );
 }
+
+
+

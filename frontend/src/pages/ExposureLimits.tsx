@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 
-const fmtCr = (n: number) => `₹${(n / 1e7).toFixed(2)} Cr`;
+const fmtCr = (n: number) => `e₹${(n / 1e7).toFixed(2)} Cr`;
 
 function utilColor(pct: number) { return pct>=90?"#EF4444":pct>=75?"#F59E0B":"#00D4AA"; }
 function utilBg(pct: number)    { return pct>=90?"#FEF2F2":pct>=75?"#FFFBEB":"#ECFDF5"; }
@@ -100,3 +100,5 @@ export default function ExposureLimits() {
     </div>
   );
 }
+
+

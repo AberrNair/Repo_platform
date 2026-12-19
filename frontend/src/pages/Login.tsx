@@ -2,20 +2,20 @@
 import { useAuth } from "../context/AuthContext";
 
 const DEMO = [
-  { label: "Borrower", sub: "HDFC Bank Ltd", email: "borrower@fsvlab.test", accent: "#00D4AA", icon: "B" },
-  { label: "Lender", sub: "SBI Mutual Fund", email: "lender@fsvlab.test", accent: "#3B82F6", icon: "L" },
-  { label: "Admin", sub: "FSV Lab Clearing", email: "admin@fsvlab.test", accent: "#F59E0B", icon: "A" },
+  { label: "Borrower", sub: "Meridian Bank Ltd", email: "borrower@repotoken.test", accent: "#00D4AA", icon: "B" },
+  { label: "Lender", sub: "Aster Asset Management", email: "lender@repotoken.test", accent: "#3B82F6", icon: "L" },
+  { label: "Admin", sub: "Clearing Operator", email: "admin@repotoken.test", accent: "#F59E0B", icon: "A" },
 ];
 
 const STATS = [
-  { value: "₹1T+/mo", label: "Global DLR Volume" },
+  { value: "e₹1T+/mo", label: "Global DLR Volume" },
   { value: "T+0", label: "Settlement Speed" },
-  { value: "ARCL", label: "Reference Model" },
+  { value: "the clearing corporation", label: "Reference Model" },
 ];
 
 export default function Login({ onApplyClick }: { onApplyClick?: () => void }) {
   const { login } = useAuth();
-  const [email, setEmail] = useState("admin@fsvlab.test");
+  const [email, setEmail] = useState("admin@repotoken.test");
   const [password, setPassword] = useState("password123");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -63,7 +63,7 @@ export default function Login({ onApplyClick }: { onApplyClick?: () => void }) {
             fontSize: "16px", fontWeight: "700", color: "#0A0F1E",
           }}>F</div>
           <div>
-            <div style={{ color: "#FFFFFF", fontWeight: "700", fontSize: "15px" }}>FSV Lab</div>
+            <div style={{ color: "#FFFFFF", fontWeight: "700", fontSize: "15px" }}>Repo Tokenization</div>
             <div style={{ color: "#00D4AA", fontSize: "11px", fontWeight: "500", letterSpacing: "0.05em" }}>REPO CLEARING PLATFORM</div>
           </div>
         </div>
@@ -85,7 +85,7 @@ export default function Login({ onApplyClick }: { onApplyClick?: () => void }) {
           </h1>
 
           <p style={{ color: "#94A3B8", fontSize: "14px", lineHeight: "1.7", marginBottom: "40px", maxWidth: "400px" }}>
-            Modelled on ARCL · Inspired by Broadridge DLR · Built on Hyperledger Fabric. Full transaction lifecycle from KYC onboarding to regulatory reporting.
+            Standard repo conventions · Inspired by Broadridge DLR · Built on Hyperledger Fabric. Full transaction lifecycle from KYC onboarding to regulatory reporting.
           </p>
 
           {/* Stats row */}
@@ -101,7 +101,7 @@ export default function Login({ onApplyClick }: { onApplyClick?: () => void }) {
           {/* Feature list */}
           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             {[
-              { label: "Live ARCL ready leg formula — calculated on every keystroke" },
+              { label: "Live the clearing corporation ready leg formula — calculated on every keystroke" },
               { label: "Atomic settlement — collateral locked on chain in one transaction" },
               { label: "SEBI · RBI compliant — SECC 2018 · PSS Act 2007 architecture" },
               { label: "Blockchain explorer — every trade immutably recorded" },
@@ -118,7 +118,7 @@ export default function Login({ onApplyClick }: { onApplyClick?: () => void }) {
         </div>
 
         <div style={{ color: "#334155", fontSize: "11px", position: "relative" }}>
-          FSV Lab R&D Division · Prototype v1.0 · June 2026
+          Repo Tokenization · Prototype v1.0 · June 2026
         </div>
       </div>
 
@@ -233,3 +233,6 @@ export default function Login({ onApplyClick }: { onApplyClick?: () => void }) {
     </div>
   );
 }
+
+
+

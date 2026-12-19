@@ -12,14 +12,14 @@ const PROBLEMS = [
 
 const STEPS = [
   { n: "01", title: "Onboard & tokenise", body: "KYC-approved members pledge corporate bonds; each becomes a CollateralToken on Hyperledger Fabric. The bond stays in NSDL/CDSL — only the ownership record moves on-chain." },
-  { n: "02", title: "Price & match", body: "Borrowers post requests; lenders fund them from a live marketplace. Every ready leg is priced with ARCL's own formula: Face Value ÷ (1 + Rate × Tenor / 365)." },
+  { n: "02", title: "Price & match", body: "Borrowers post requests; lenders fund them from a live marketplace. Every ready leg is priced with the clearing corporation's own formula: Face Value ÷ (1 + Rate × Tenor / 365)." },
   { n: "03", title: "Settle atomically", body: "Ready leg settles → collateral locks. Forward leg settles → collateral releases. Both are chaincode functions, not manual entries." },
   { n: "04", title: "Report in real time", body: "Daily Position Statements and F-TRAC filings generate directly from the live ledger — not compiled after the fact." },
 ];
 
 const COMPARE = [
-  { name: "Broadridge DLR", stat: "$1T+ moved monthly", detail: "Shared-ledger repo clearing for the world's largest banks.", gap: "Built for US payment rails and the biggest institutions — not SEBI, not ARCL's basket model.", color: "#3B82F6" },
-  { name: "ARCL (Live)", stat: "India's actual CCP", detail: "The regulated central counterparty for corporate bond repo today.", gap: "Runs on coordinated, separate systems — not a shared ledger.", color: "#F59E0B" },
+  { name: "Broadridge DLR", stat: "$1T+ moved monthly", detail: "Shared-ledger repo clearing for the world's largest banks.", gap: "Built for US payment rails and the biggest institutions — not SEBI, not the clearing corporation's basket model.", color: "#3B82F6" },
+  { name: "Incumbent CCP", stat: "India's actual CCP", detail: "The regulated central counterparty for corporate bond repo today.", gap: "Runs on coordinated, separate systems — not a shared ledger.", color: "#F59E0B" },
   { name: "RBI e-Rupee (Wholesale)", stat: "Live pilot since 2022", detail: "Interbank digital settlement for government securities.", gap: "Not yet connected to the corporate bond repo workflow.", color: "#A78BFA" },
 ];
 
@@ -33,9 +33,9 @@ const MODULES = [
 ];
 
 const ROLES = [
-  { label: "Borrower", sub: "HDFC Bank, Axis Bank, L&T Finance", color: "#00D4AA" },
-  { label: "Lender", sub: "SBI MF, Reliance Industries, LIC", color: "#3B82F6" },
-  { label: "Admin", sub: "FSV Lab Clearing (CCP)", color: "#F59E0B" },
+  { label: "Borrower", sub: "Meridian Bank, Cavalry Bank, Blueprint Capital", color: "#00D4AA" },
+  { label: "Lender", sub: "Aster AM, Vantage Industries, Continental", color: "#3B82F6" },
+  { label: "Admin", sub: "Clearing Operator (CCP)", color: "#F59E0B" },
 ];
 
 const TECH = ["React", "TypeScript", "Vite", "Node.js", "Express", "Hyperledger Fabric", "sql.js", "JWT"];
@@ -219,7 +219,7 @@ export default function Landing({ onEnter }: LandingProps) {
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <div style={{ width: "28px", height: "28px", borderRadius: "8px", background: "linear-gradient(135deg, #00D4AA, #0099CC)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: 800, color: "#0A0F1E" }}>F</div>
           <div>
-            <div style={{ color: "#FFFFFF", fontWeight: 700, fontSize: "13px", lineHeight: 1 }}>FSV Lab</div>
+            <div style={{ color: "#FFFFFF", fontWeight: 700, fontSize: "13px", lineHeight: 1 }}>Repo Tokenization</div>
             <div style={{ color: "#00D4AA", fontSize: "8px", fontWeight: 700, letterSpacing: "0.1em" }}>REPO PLATFORM</div>
           </div>
         </div>
@@ -236,10 +236,10 @@ export default function Landing({ onEnter }: LandingProps) {
 
       {/* Hero */}
       <section className="fsv-hero">
-        <div className="eyebrow" style={{ justifyContent: "center", display: "flex" }}>Modelled on ARCL · Hyperledger Fabric · SEBI / RBI aligned</div>
+        <div className="eyebrow" style={{ justifyContent: "center", display: "flex" }}>Standard repo conventions · Hyperledger Fabric · SEBI / RBI aligned</div>
         <h1>Corporate bond repo,<br />settled on one shared ledger.</h1>
         <p className="sub">
-          FSV Lab is a tri-party repo clearing prototype modelled on ARCL's own rules — ready-leg pricing, basket haircuts, settlement cycles —
+          Repo Tokenization is a tri-party repo clearing prototype built on standard repo conventions's own rules — ready-leg pricing, basket haircuts, settlement cycles —
           with every leg tokenised and settled on Hyperledger Fabric instead of reconciled across separate systems.
         </p>
         <div className="cta-row">
@@ -250,7 +250,7 @@ export default function Landing({ onEnter }: LandingProps) {
           <div className="stat-item"><div className="num">20</div><div className="lbl">Screens</div></div>
           <div className="stat-item"><div className="num">3</div><div className="lbl">Roles · full RBAC</div></div>
           <div className="stat-item"><div className="num">11</div><div className="lbl">Chaincode functions</div></div>
-          <div className="stat-item"><div className="num">Live</div><div className="lbl">ARCL day-count formula</div></div>
+          <div className="stat-item"><div className="num">Live</div><div className="lbl">standard day-count formula</div></div>
         </div>
       </section>
 
@@ -273,7 +273,7 @@ export default function Landing({ onEnter }: LandingProps) {
       {/* How it works */}
       <section id="how-it-works" className="fsv-section">
         <div className="eyebrow">How it works</div>
-        <h2>The same rules ARCL uses. A different settlement layer.</h2>
+        <h2>The same rules the clearing corporation uses. A different settlement layer.</h2>
         <div className="steps">
           {STEPS.map(s => (
             <div key={s.n} className="step-row">
@@ -322,7 +322,7 @@ export default function Landing({ onEnter }: LandingProps) {
             </div>
           ))}
         </div>
-        <div className="synth">FSV Lab combines ARCL's exact rules with Broadridge's ledger model — and is built with a defined path to e-Rupee settlement.</div>
+        <div className="synth">Repo Tokenization combines the clearing corporation's exact rules with Broadridge's ledger model — and is built with a defined path to e-Rupee settlement.</div>
       </section>
 
       {/* Modules */}
@@ -348,7 +348,7 @@ export default function Landing({ onEnter }: LandingProps) {
         <span className="trust-item">SEBI · SECC Regulations 2018</span>
         <span className="trust-item">RBI · PSS Act 2007</span>
         <span className="trust-item">Hyperledger Fabric</span>
-        <span className="trust-item">Modelled on ARCL</span>
+        <span className="trust-item">Standard repo conventions</span>
       </div>
 
       {/* Final CTA */}
@@ -367,7 +367,7 @@ export default function Landing({ onEnter }: LandingProps) {
           </div>
           <button className="btn-primary large" onClick={onEnter}>Enter platform →</button>
           <div className="cred-box">
-            admin@fsvlab.test · borrower@fsvlab.test · lender@fsvlab.test<br />
+            admin@repotoken.test · borrower@repotoken.test · lender@repotoken.test<br />
             password123
           </div>
         </div>
@@ -376,8 +376,8 @@ export default function Landing({ onEnter }: LandingProps) {
       {/* Footer */}
       <footer className="fsv-footer">
         <div>
-          <div style={{ color: "#64748B", fontWeight: 600 }}>FSV Lab — Repo Clearing Platform</div>
-          <div>FSV Lab R&amp;D Division · Prototype v1.0</div>
+          <div style={{ color: "#64748B", fontWeight: 600 }}>Repo Tokenization — Repo Clearing Platform</div>
+          <div>Repo Tokenization R&amp;D Division · Prototype v1.0</div>
         </div>
         <div style={{ display: "flex", gap: "20px" }}>
           <a className="nav-link" href="#problem" style={{ fontSize: "11px" }}>Problem</a>
@@ -389,3 +389,4 @@ export default function Landing({ onEnter }: LandingProps) {
     </div>
   );
 }
+

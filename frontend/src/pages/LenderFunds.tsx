@@ -2,7 +2,7 @@
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 
-const fmtCr = (n: number) => `₹${(n / 1e7).toFixed(2)} Cr`;
+const fmtCr = (n: number) => `e₹${(n / 1e7).toFixed(2)} Cr`;
 const fmtDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
 export default function LenderFunds() {
@@ -108,3 +108,5 @@ function PageHeader() {
     </div>
   );
 }
+
+

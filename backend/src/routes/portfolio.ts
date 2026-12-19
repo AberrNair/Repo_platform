@@ -1,4 +1,4 @@
-import { Router } from "express";
+﻿import { Router } from "express";
 import { db } from "../db/index.js";
 import { requireAuth, type AuthedRequest } from "../auth/index.js";
 
@@ -22,8 +22,8 @@ portfolioRouter.get("/", requireAuth, (req: AuthedRequest, res) => {
   const collateral = isOperator
     ? db.prepare(`SELECT * FROM collateral_tokens ORDER BY created_at DESC`).all()
     : db.prepare(
-        `SELECT * FROM collateral_tokens WHERE owner_did = ? ORDER BY created_at DESC`
-      ).all(user.did);
+        `SELECT * FROM collateral_tokens WHERE owner_did = ? OR custodian_did = ? ORDER BY created_at DESC`
+      ).all(user.did, user.did);
 
   res.json({
     member: member

@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+﻿const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
 let token: string | null = localStorage.getItem("fsv_token");
 
@@ -97,5 +97,5 @@ export interface LedgerTx { tx_id: string; block_number: number; fn_name: string
 export interface KycApplyInput { entityName: string; email: string; password: string; memberType: string; requestedRole: string; pan?: string; cin?: string; lei?: string; contactPerson?: string; contactPhone?: string; }
 export interface KycApplication { app_id: string; entity_name: string; email: string; member_type: string; requested_role: string; status: string; review_note: string | null; assigned_did: string | null; pan?: string | null; cin?: string | null; lei?: string | null; contact_person?: string | null; contact_phone?: string | null; created_at: string; updated_at: string; }
 export interface KycDocument { doc_id: string; doc_type: string; file_name: string; mime_type: string | null; size_bytes: number; uploaded_at: string; }
-export interface Trade { trade_id: string; trade_hash: string | null; borrower_did: string; lender_did: string; collateral_isin: string; face_value: number; ready_leg_value: number; repo_rate: number; tenor: number; maturity_date: string; settlement_cycle: string; status: string; side: string; basket_code: string; }
+export interface Trade { trade_id: string; trade_hash: string | null; borrower_did: string; lender_did: string; collateral_isin: string; face_value: number; ready_leg_value: number; repo_rate: number; tenor: number; maturity_date: string; settlement_cycle: string; status: string; side: string; basket_code: string; cbdc_settlement_hash_ready?: string | null; cbdc_settlement_hash_forward?: string | null; }
 export interface PortfolioResponse { member: { did: string; entityName: string; role: string; borrowingLimit: number; lendingCapacity: number } | null; positions: Trade[]; collateral: { token_id: string; isin: string; eligible_value: number; basket_code: string; rating: string; status: string }[]; }

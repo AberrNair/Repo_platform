@@ -1,4 +1,4 @@
-import { Router } from "express";
+﻿import { Router } from "express";
 import { db } from "../db/index.js";
 import { requireAuth, requireRole, type AuthedRequest } from "../auth/index.js";
 
@@ -51,7 +51,7 @@ reportsRouter.get("/regulatory", requireAuth, requireRole("ADMIN", "CLEARING_MEM
   const members   = db.prepare(`SELECT role, COUNT(*) AS count FROM members WHERE active = 1 GROUP BY role`).all();
   const collateral = db.prepare(`SELECT status, COUNT(*) AS count, COALESCE(SUM(market_value),0) AS market_value, COALESCE(SUM(eligible_value),0) AS eligible_value FROM collateral_tokens GROUP BY status`).all();
   const topTrades  = db.prepare(`SELECT t.trade_id, t.face_value, t.repo_rate, t.status, t.basket_code, b.entity_name AS borrower, l.entity_name AS lender FROM trades t LEFT JOIN members b ON t.borrower_did = b.did LEFT JOIN members l ON t.lender_did = l.did ORDER BY t.face_value DESC LIMIT 5`).all();
-  res.json({ reportDate: now, reportType: "DAILY_POSITION_STATEMENT", regulatoryBody: ["SEBI","RBI"], platform: "FSV Lab Repo Platform", totalExposure: exposure, tradeSummary: counts, memberSummary: members, collateralSummary: collateral, topTrades });
+  res.json({ reportDate: now, reportType: "DAILY_POSITION_STATEMENT", regulatoryBody: ["SEBI","RBI"], platform: "Repo Tokenization Repo Platform", totalExposure: exposure, tradeSummary: counts, memberSummary: members, collateralSummary: collateral, topTrades });
 });
 
 reportsRouter.get("/members", requireAuth, requireRole("ADMIN", "CLEARING_MEMBER"), (_req, res) => {

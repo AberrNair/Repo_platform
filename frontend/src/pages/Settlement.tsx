@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { api, type Trade } from "../lib/api";
 
-const fmtCr = (n: number) => `₹${(n / 1e7).toFixed(4)} Cr`;
+const fmtCr = (n: number) => `e₹${(n / 1e7).toFixed(4)} Cr`;
 const fmtDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
 export default function Settlement() {
@@ -83,7 +83,7 @@ export default function Settlement() {
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
                 <thead>
                   <tr style={{ background: "#F8FAFC", borderBottom: "1px solid #F1F5F9" }}>
-                    {["Trade ID","Basket","Face Value","Ready Leg","Interest","Rate","Status"].map(h => (
+                    {["Trade ID","Basket","Face Value","Ready Leg","Interest","Rate","e₹ Settlement Hash","Status"].map(h => (
                       <th key={h} style={{ padding: "10px 16px", textAlign: "left", fontSize: "10px", fontWeight: 700, color: "#94A3B8", letterSpacing: "0.08em", textTransform: "uppercase" }}>{h}</th>
                     ))}
                   </tr>
@@ -95,7 +95,7 @@ export default function Settlement() {
                       <td style={{ padding: "12px 16px" }}><span style={{ padding: "2px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, background: "#00D4AA18", color: "#00D4AA", border: "1px solid #00D4AA40" }}>{t.basket_code}</span></td>
                       <td style={{ padding: "12px 16px", fontWeight: 600, color: "#0F172A" }}>{fmtCr(t.face_value)}</td>
                       <td style={{ padding: "12px 16px", color: "#64748B" }}>{fmtCr(t.ready_leg_value)}</td>
-                      <td style={{ padding: "12px 16px", fontWeight: 700, color: "#10B981" }}>₹{((t.face_value - t.ready_leg_value) / 1e7).toFixed(4)} Cr</td>
+                      <td style={{ padding: "12px 16px", fontWeight: 700, color: "#10B981" }}>e₹{((t.face_value - t.ready_leg_value) / 1e7).toFixed(4)} Cr</td>
                       <td style={{ padding: "12px 16px", color: "#64748B" }}>{(t.repo_rate * 100).toFixed(4)}%</td>
                       <td style={{ padding: "12px 16px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 10px", borderRadius: "20px", fontSize: "11px", fontWeight: 600, background: "#ECFDF5", color: "#065F46" }}><span style={{ width: 5, height: 5, borderRadius: "50%", background: "#10B981" }} />SETTLED</span></td>
                     </tr>
@@ -171,10 +171,17 @@ function TradeCard({ trade: t, leg, onSettle, busy }: { trade: Trade; leg: "read
           <div style={{ fontSize: "20px", color: "#CBD5E1" }}>→</div>
           <div style={{ textAlign: "center" }}>
             <div style={{ fontSize: "10px", fontWeight: 700, color: "#94A3B8", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: "6px" }}>Interest Earned</div>
-            <div style={{ fontSize: "18px", fontWeight: 800, color: "#10B981" }}>₹{(interest / 1e7).toFixed(4)} Cr</div>
+            <div style={{ fontSize: "18px", fontWeight: 800, color: "#10B981" }}>e₹{(interest / 1e7).toFixed(4)} Cr</div>
             <div style={{ fontSize: "10px", color: "#94A3B8", marginTop: "4px" }}>Lender's return</div>
           </div>
         </div>
+
+        {!isReady && t.cbdc_settlement_hash_ready && (
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 14px", borderRadius: "10px", background: "#F5F3FF", border: "1px solid #DDD6FE", marginBottom: "16px" }}>
+            <span style={{ fontSize: "10px", fontWeight: 700, color: "#6D28D9", letterSpacing: "0.06em", textTransform: "uppercase", flexShrink: 0 }}>e₹ Settlement (Leg 1)</span>
+            <span style={{ fontFamily: "monospace", fontSize: "11px", color: "#4C1D95" }}>{t.cbdc_settlement_hash_ready}</span>
+          </div>
+        )}
 
         <button onClick={() => onSettle(t.trade_id, leg)} disabled={isBusy}
           style={{
@@ -192,3 +199,6 @@ function TradeCard({ trade: t, leg, onSettle, busy }: { trade: Trade; leg: "read
     </div>
   );
 }
+
+
+

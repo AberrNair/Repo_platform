@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState, useCallback } from "react";
 import { api, type Trade } from "../lib/api";
 
-const fmtCr = (n: number) => `₹${(n / 1e7).toFixed(2)} Cr`;
+const fmtCr = (n: number) => `e₹${(n / 1e7).toFixed(2)} Cr`;
 const fmtDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
 export default function Rollover() {
@@ -40,7 +40,7 @@ export default function Rollover() {
       <div style={{ background: "linear-gradient(135deg, #0A0F1E 0%, #0F1A2E 100%)", padding: "28px 32px 24px", borderBottom: "1px solid rgba(0,212,170,0.15)" }}>
         <div style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.15em", color: "#00D4AA", marginBottom: "6px", textTransform: "uppercase" }}>Trading · Rollover</div>
         <h1 style={{ fontSize: "24px", fontWeight: 700, color: "#FFFFFF", margin: "0 0 4px" }}>Rollover Management</h1>
-        <p style={{ fontSize: "13px", color: "#64748B", margin: 0 }}>Extend maturing repo trades. Net settlement minimises cash movement per the ARCL formula.</p>
+        <p style={{ fontSize: "13px", color: "#64748B", margin: 0 }}>Extend maturing repo trades. Net settlement minimises cash movement per the standard day-count formula.</p>
       </div>
 
       <div style={{ padding: "24px 32px" }}>
@@ -118,9 +118,9 @@ export default function Rollover() {
                   </div>
                 </div>
 
-                {/* ARCL formula note */}
+                {/* standard day-count formula note */}
                 <div style={{ padding: "12px 16px", borderRadius: "10px", background: "linear-gradient(135deg, #0A0F1E, #0F1A2E)", border: "1px solid rgba(0,212,170,0.2)", marginBottom: "16px" }}>
-                  <div style={{ fontSize: "11px", fontWeight: 700, color: "#00D4AA", marginBottom: "4px" }}>ARCL Net Settlement Formula</div>
+                  <div style={{ fontSize: "11px", fontWeight: 700, color: "#00D4AA", marginBottom: "4px" }}>Net Settlement Formula</div>
                   <div style={{ fontSize: "12px", color: "#64748B" }}>Net payable = Forward leg (old) − Ready leg (new)</div>
                   <div style={{ fontSize: "11px", color: "#475569", marginTop: "2px" }}>Only the net amount moves between clearing banks.</div>
                 </div>
@@ -155,3 +155,6 @@ export default function Rollover() {
     </div>
   );
 }
+
+
+

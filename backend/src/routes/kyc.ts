@@ -1,4 +1,4 @@
-/**
+﻿/**
  * routes/kyc.ts — Onboarding & KYC workflow.
  */
 
@@ -156,7 +156,7 @@ kycRouter.post(
     const adminDid = req.user!.did;
 
     if (decision === "APPROVE") {
-      const did = `did:fsv:${app.member_type.slice(0, 4)}-${randomBytes(3).toString("hex")}`;
+      const did = `did:repo:${app.member_type.slice(0, 4)}-${randomBytes(3).toString("hex")}`;
       const limit = Number(creditLimit) > 0 ? Number(creditLimit) : 10_000_000_000;
       const borrowingLimit = app.requested_role === "BORROWER" ? 0 : 0;
       const lendingCapacity = app.requested_role === "LENDER" ? limit : 0;
